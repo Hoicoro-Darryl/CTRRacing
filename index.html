@@ -781,7 +781,7 @@ function reset(){
   const ref=sel.slice(0,players).reduce((t,q)=>t+CARS[q.car].top,0)/players;
   const pool=CARS.map((_,i)=>i).sort((a,b)=>Math.abs(CARS[a].top-ref)-Math.abs(CARS[b].top-ref)).slice(0,6);
   cars=Array.from({length:cpu?field:players}).map((_,i)=>{const human=i<players,slot=!cpu?i:human?field-players+i:i-players,idx=N-4-slot*(field>12?3:4),off=slot%2?-4.5:4.5,p=at(idx,off),a=Math.atan2(tan[idx][0],tan[idx][1]),type=human?sel[i].car:pool[(i-players)%pool.length];
-    return{i,human,type,col:human?sel[i].color:i%colors.length,x:p[0],z:p[1],a,camA:a,v:0,idx,prog:idx-N,off,max:(CARS[type].top*.93-(i%12)*.5)*topRatio(CARS[type])*CLASSES[klass].speed,acc:CARS[type].acc*.88*CLASSES[klass].speed,done:0,score:0,combo:0,comboT:0,coins:0,drift:0,flash:0,lastRank:0,near:{},pops:[],parts:[],finalT:0,vx:0,vz:0,r:0,st:0,roll:0,pitch:0,slip:0,skid:0,lapNo:1,lapStart:0,lastLap:0,rpm:.1};});
+    return{i,human,type,col:human?sel[i].color:i%colors.length,x:p[0],z:p[1],a,camA:a,v:0,idx,prog:idx-N,off,max:(CARS[type].top*.93-(i%12)*.5)*topRatio(CARS[type])*CLASSES[klass].speed,acc:CARS[type].acc*.88*CLASSES[klass].speed,done:0,gear:1,hit:0,score:0,combo:0,comboT:0,coins:0,drift:0,flash:0,lastRank:0,near:{},pops:[],parts:[],finalT:0,vx:0,vz:0,r:0,st:0,roll:0,pitch:0,slip:0,skid:0,lapNo:1,lapStart:0,lastLap:0,rpm:.1};});
   time=0;smoke=[];initDopa();
 }
 // ---------- 入力 ----------
@@ -895,6 +895,7 @@ function setup(){
       +row("出走台数",field+"台",()=>{field=field===12?24:12;},"CPUがONのときの総台数")
       +row("CPUの速さ",dynamicAI?"ダイナミック":"標準",()=>{dynamicAI=!dynamicAI;save("touge-dyn",dynamicAI?"1":"0");},"走りに合わせて増減")
       +row("天候と時間",randomWx?"ランダム":"固定",()=>{randomWx=!randomWx;save("touge-wx",randomWx?"1":"0");},"ランダムは50%で変化")
+      +row("振動",vibeOn?"ON":"OFF",()=>{vibeOn=!vibeOn;save("touge-vibe",vibeOn?"1":"0");},"スマホとコントローラー")
       +row("コーナー標識",paceOn?"ON":"OFF",()=>{paceOn=!paceOn;save("touge-pace",paceOn?"1":"0");},"曲がる向きときつさを表示")
       +row("ドーパミンモード",dopa?"ON":"OFF",()=>{dopa=!dopa;save("touge-dopa",dopa?"1":"0");},"コイン、コンボ、ミニターボ")
       +row("画質",hd?"HD":"クラシック",toggleHD,"反射と質感")
@@ -1191,6 +1192,7 @@ function pauseMenu(keep){
   $("overlay").className="full pz";
 }
 function pause(){
+  stopRumble();
   const a=tracks.intro;
   if(state==="pause"){closeOverlay();state=prevState;if(state==="intro"&&a&&playing==="intro")a.play();return;}
   if(state!=="race"&&state!=="count"&&state!=="intro")return;
@@ -1241,8 +1243,10 @@ function drive(me,inp,dt){
   me.prog+=((bi-me.idx+N*1.5)%N)-N/2;me.idx=bi;
   const lat=(me.x-pts[bi][0])*-tan[bi][1]+(me.z-pts[bi][1])*tan[bi][0];
   if(Math.abs(lat)>W+1.5&&Math.abs(vf)>25){const f=Math.pow(.55,dt);me.vx*=f;me.vz*=f;}
+  if(me.onWall>0)me.onWall--;
   const wall=COURSES[course].narrow?W+1.7:tunnels.some(([a,b])=>bi>=a&&bi<b)||H[bi]<-.3?W+1.8:W+9;
-  if(Math.abs(lat)>wall){const push=lat-Math.sign(lat)*wall;me.x+=tan[bi][1]*push;me.z-=tan[bi][0]*push;me.vx*=.96;me.vz*=.96;}
+  me.offroad=Math.abs(lat)>W+1.5;me.braking=inp.brake>.5;
+  if(Math.abs(lat)>wall){if(!me.onWall&&Math.abs(vf)>6)me.hit=Math.abs(vf);me.onWall=8;const push=lat-Math.sign(lat)*wall;me.x+=tan[bi][1]*push;me.z-=tan[bi][0]*push;me.vx*=.96;me.vz*=.96;}
 }
 function trick(c,dt){
   const C=COURSES[course];if(!C.fan)return;
@@ -1262,7 +1266,7 @@ function update(dt){
   update.st=st;
   if(state==="intro"){intro-=dt;const a=tracks.intro;if(playing==="intro"&&a&&a.paused===false&&a.currentTime>0)intro=INTRO_LEN-a.currentTime;
     if(intro<=0||(intro<INTRO_LEN-1&&(input(0).gas>.5||down.has("Enter"))))state="count";return;}
-  if(state==="count"){count-=dt;if(count<=0)state="race";return;}
+  if(state==="count"){count-=dt;feedback(dt);if(count<=0)state="race";return;}
   if(state!=="race")return;
   time+=dt;
   for(const c of cars){
@@ -1290,11 +1294,12 @@ function update(dt){
     if(!c.done&&c.prog>=N*LAPS)c.done=time;
   }
   dopaUpdate(dt);
+  feedback(dt);
   for(let i=0;i<players;i++){const h=cars[i];for(const c of cars){
     if(!c.human||c.i<=i)continue;
     const dx=h.x-c.x,dz=h.z-c.z,d=Math.hypot(dx,dz);
     if(d<3.2&&d>.01&&Math.abs(yOf(h)-yOf(c))<2){const push=(3.2-d)*(c.human?.5:1)/d,f=Math.pow(.5,dt);h.x+=dx*push;h.z+=dz*push;h.vx*=f;h.vz*=f;
-      if(c.human){c.x-=dx*push;c.z-=dz*push;c.vx*=f;c.vz*=f;}}
+      if(c.human){if(time-(h.bump||0)>.5){h.bump=time;h.hit=c.hit=18;}c.x-=dx*push;c.z-=dz*push;c.vx*=f;c.vz*=f;}}
   }}
   const hs=cars.slice(0,players);
   if(hs.every(c=>c.done)){
@@ -1401,17 +1406,89 @@ function map(x,y,size,focus){
   for(let i=cars.length-1;i>=0;i--){const c=cars[i];hc.beginPath();hc.arc(px(c.x),py(c.z),size/(c.human?36:60),0,7);hc.fillStyle=`rgb(${colors[c.col].map(n=>n*255|0)})`;hc.fill();
     if(c.human){hc.strokeStyle="#fff";hc.lineWidth=2;hc.stroke();if(focus<0)text(i+1+"P",px(c.x),py(c.z)-size/18,size/20,"#fff","center");}}
 }
-function tacho(x,y,size,me){
-  const top=spec(me.type).top,th=[0,.18,.33,.49,.65,.82,1.1].map(n=>n*top),v=Math.abs(me.v);let g=1;while(g<6&&v>th[g])g++;
-  me.rpm+=((g==1?.15+.8*v/th[1]:.5+.45*(v-th[g-1])/(th[g]-th[g-1]))-me.rpm)*.25;
-  const A=r=>2.36+r*4.2,arc=(a,b,r,w,c)=>{hc.beginPath();hc.arc(0,0,r,A(a),A(b));hc.lineWidth=w;hc.strokeStyle=c;hc.stroke();};
-  hc.save();hc.translate(x,y);hc.scale(size/440,size/440);
-  hc.beginPath();hc.arc(0,0,205,0,7);hc.fillStyle="#050a18b0";hc.fill();arc(0,1,190,4,"#d8e2f5");arc(.83,1,178,18,"#e0262b");
-  for(let n=0;n<=9;n++){arc(n/9-.003,n/9+.003,174,26,"#fff");text(n,140*Math.cos(A(n/9)),140*Math.sin(A(n/9)),26,"#fff","center");}
-  hc.beginPath();hc.moveTo(0,0);hc.lineTo(165*Math.cos(A(me.rpm)),165*Math.sin(A(me.rpm)));hc.lineWidth=8;hc.strokeStyle="#ffb21c";hc.stroke();
-  hc.beginPath();hc.arc(0,0,66,0,7);hc.fillStyle="#0b1c4a";hc.fill();
-  text(me.v<-.5?"R":g,0,4,80,"#fff","center");text(Math.round(v*KMH),24,130,58,"#fff","center");text("km/h",94,170,22,"#fff","center");
+// ---------- ギア ----------
+const GEARS=[0,.18,.33,.49,.65,.82,1.1];
+function gearOf(me){ // シフトダウンに少し余裕を持たせ、行き来を防ぐ
+  const top=spec(me.type).top,v=Math.abs(me.v);let g=me.gear||1;
+  while(g<6&&v>top*GEARS[g])g++;while(g>1&&v<top*GEARS[g-1]*.93)g--;return g;
+}
+// ---------- メーター（速度計＋回転計） ----------
+function dial(x,y,size,value,opt){
+  hc.save();hc.translate(x,y);hc.scale(size/200,size/200);
+  const A0=2.356,SW=4.712,ang=v=>A0+Math.max(0,Math.min(1,v))*SW;
+  const arc=(r,a,b,w,c)=>{hc.beginPath();hc.arc(0,0,r,a,b);hc.lineWidth=w;hc.strokeStyle=c;hc.stroke();};
+  const face=hc.createRadialGradient(0,-30,10,0,0,100);face.addColorStop(0,"rgba(34,52,100,.92)");face.addColorStop(1,"rgba(3,6,16,.9)");
+  hc.beginPath();hc.arc(0,0,97,0,6.284);hc.fillStyle=face;hc.fill();
+  arc(97,0,6.284,3,"#c9d4ee");arc(93,0,6.284,1,"#ffffff30");
+  arc(83,A0,A0+SW,9,"#ffffff1c");
+  if(opt.red)arc(83,ang(opt.red),A0+SW,9,"#e0262b66");
+  const glow=opt.red&&value>opt.red?"#ff3b30":opt.col;
+  hc.shadowColor=glow;hc.shadowBlur=14;if(value>.005)arc(83,A0,ang(value),9,glow);hc.shadowBlur=0;
+  for(let i=0;i<=opt.ticks*2;i++){const a=A0+SW*i/(opt.ticks*2),major=i%2===0,c=Math.cos(a),n=Math.sin(a);
+    hc.beginPath();hc.moveTo(c*76,n*76);hc.lineTo(c*(major?65:71),n*(major?65:71));hc.lineWidth=major?2.6:1.2;hc.strokeStyle=opt.red&&i/(opt.ticks*2)>=opt.red?"#ff5a4f":"#e8eefc";hc.stroke();
+    if(major&&i%(opt.every||2)===0)text(opt.label(i/2),c*52,n*52,13,"#dbe4fa","center");}
+  const a=ang(value);hc.shadowColor="#ff9a1c";hc.shadowBlur=10;hc.beginPath();hc.moveTo(Math.cos(a)*80,Math.sin(a)*80);hc.lineTo(Math.cos(a+1.57)*4-Math.cos(a)*14,Math.sin(a+1.57)*4-Math.sin(a)*14);hc.lineTo(Math.cos(a-1.57)*4-Math.cos(a)*14,Math.sin(a-1.57)*4-Math.sin(a)*14);hc.fillStyle="#ffa31f";hc.fill();hc.shadowBlur=0;
+  hc.beginPath();hc.arc(0,0,30,0,6.284);hc.fillStyle="#070d22";hc.fill();arc(30,0,6.284,2,"#8fa4d8");
+  opt.center();hc.restore();
+}
+function gauges(cx,cy,size,me){ // 左が速度計、右が回転計
+  const top=spec(me.type).top,v=Math.abs(me.v),g=me.gear||1,th=GEARS.map(n=>n*top);
+  me.rpm+=((g===1?.15+.8*v/th[1]:.5+.45*(v-th[g-1])/(th[g]-th[g-1]))-me.rpm)*.25;
+  const kmh=Math.round(v*KMH),max=Math.ceil(top*KMH*1.12/60)*60,off=size*.51;
+  dial(cx-off,cy,size,kmh/max,{col:"#3fb6ff",ticks:max/30,every:4,label:i=>i*30,center:()=>text("SPEED",0,1,11,"#9fb0d0","center")});
+  dial(cx+off,cy,size,me.rpm*.9,{col:"#ffc21c",ticks:9,red:.82,label:i=>i,center:()=>text(me.v<-.5?"R":g,0,2,40,"#fff","center")});
+  hc.save();hc.translate(cx-off,cy);hc.scale(size/200,size/200);
+  text(kmh,0,58,36,"#fff","center");text("km/h",0,82,12,"#9fb0d0","center");hc.restore();
+  hc.save();hc.translate(cx+off,cy);hc.scale(size/200,size/200);
+  text("×1000 rpm",0,58,11,"#9fb0d0","center");
+  for(let i=0;i<5;i++){const lit=me.rpm>.62+i*.08;hc.fillStyle=lit?i<2?"#4dff7a":i<4?"#ffd23f":"#ff3b30":"#ffffff22";hc.fillRect(-27+i*12,72,8,8);}
   hc.restore();
+}
+const touchUI=()=>typeof matchMedia==="function"&&matchMedia("(pointer:coarse)").matches;
+// ---------- 振動（スマホとコントローラー） ----------
+let vibeOn=true;try{vibeOn=localStorage.getItem("touge-vibe")!=="0";}catch(e){}
+function rumble(c,strong,weak,ms){
+  if(!vibeOn||!c||!c.human)return;
+  const now=performance.now(),power=strong+weak*.5;
+  if(now<(c.vibeEnd||0)&&power<c.vibePow)return; // 弱い振動で強い振動を打ち消さない
+  c.vibeEnd=now+ms*.8;c.vibePow=power;
+  const d=deviceOf(c.i);
+  for(const p of pads())if(d==="all"||d==="pad:"+p.index){
+    const act=p.vibrationActuator||(p.hapticActuators&&p.hapticActuators[0]);if(!act)continue;
+    const q=act.playEffect?act.playEffect("dual-rumble",{duration:ms,strongMagnitude:Math.min(1,strong),weakMagnitude:Math.min(1,weak)}):act.pulse&&act.pulse(Math.min(1,strong||weak),ms);
+    if(q&&q.catch)q.catch(()=>{});
+  }
+  // スマホは強弱を指定できないので、長さと間隔で表現する
+  if(players===1&&c.i===0&&touchUI()&&navigator.vibrate)navigator.vibrate(strong>.6?ms:strong>.3?Math.min(ms,45):Math.min(ms,14));
+}
+function stopRumble(){
+  if(typeof navigator==="undefined")return;
+  if(navigator.vibrate&&touchUI())navigator.vibrate(0);
+  for(const p of pads())if(p.vibrationActuator&&p.vibrationActuator.reset){const q=p.vibrationActuator.reset();if(q&&q.catch)q.catch(()=>{});}
+}
+let lastCount=0;
+function feedback(dt){
+  if(state==="count"){const n=Math.ceil(count);if(n!==lastCount){lastCount=n;for(const c of cars.slice(0,players))rumble(c,.45,.3,90);}return;}
+  if(state!=="race")return;
+  for(const c of cars.slice(0,players)){
+    if(lastCount){rumble(c,1,1,350);}
+    const v=Math.abs(c.v),g=gearOf(c);
+    if(g>(c.gear||1)&&!c.done)rumble(c,1,.8,140);            // シフトアップ
+    c.gear=g;
+    if(c.done){if(!c.vibeDone){c.vibeDone=true;rumble(c,.9,.9,600);}continue;}
+    const drift=v>14&&!c.air&&(c.skid>.25||(Math.abs(c.st)>.8&&v>26));
+    c.vibeT=(c.vibeT||0)-dt;
+    if(c.hit>0){rumble(c,1,1,Math.min(320,120+c.hit*4));c.hit=0;}       // 壁や車への衝突
+    else if(c.wasAir&&!c.air)rumble(c,1,.7,220);                          // 着地
+    else if(c.flash>.95)rumble(c,.7,.8,180);                              // ターボやコイン
+    else if(c.vibeT<=0){c.vibeT=.1;
+      if(drift)rumble(c,.9,.7,120);                                       // ドリフト
+      else if(c.offroad&&v>8)rumble(c,.2,.55,110);                        // 芝やダートにはみ出た
+      else if(v>35&&c.braking)rumble(c,.15,.35,100);                      // 強いブレーキ
+    }
+    c.wasAir=!!c.air;
+  }
+  lastCount=0;
 }
 function views(w,h){
   if(players===1)return[[0,0,w,h]];
@@ -1592,8 +1669,11 @@ function render(dt){
     rows.forEach(([a,b],i)=>{text(a,x+vw-150*u,y+(22+i*28)*u,14*u,"#ffb21c","right");text(b,x+vw-16*u,y+(22+i*28)*u,23*u,"#fff","right");});
     pacenote(me,x,y,vw,vh,u);
     dopaHud(me,x,y,vw,vh,u);
-    tacho(x+vw-105*u,y+vh-105*u,200*u,me);
-    if(players!==3)map(x+10*u,y+vh-(players>1?150:185)*u,(players>1?140:175)*u,n);
+    if(touchUI()&&players===1){ // スマホは下の中央（操作ボタンの間）。狭い縦画面はボタンの上
+      const k=w/cv.clientWidth,cw=cv.clientWidth,ch=cv.clientHeight,mid=cw-344,wide=mid>=190,d=wide?Math.min(mid/2.04,ch*.29,155):Math.min(cw*.42,150);
+      gauges(cw/2*k,(wide?ch-d/2-6:ch-96-d/2)*k,d*k,me);
+    }else{const d=(players>2?142:165)*u;gauges(x+vw-d*1.03,y+vh-d*.53,d,me);}
+    if(players!==3)map(x+10*u,touchUI()&&players===1?y+84*u:y+vh-(players>1?150:185)*u,(players>1?140:175)*u,n);
     const msg=state==="count"?Math.ceil(count):me.done?"FINISH":state==="race"&&time<1?"GO!":"";
     if(msg)text(msg,x+vw/2,y+vh*.3,80*u,"#ffb21c","center");
   });
