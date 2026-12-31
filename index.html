@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<title>峠サーキット 3Dレース</title>
+<title>CTRRacing</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#050a18">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CTRRacing">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#050a18;color:#fff;font-family:"Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -866,7 +874,7 @@ function setup(){
   const crumbs=at<0?"":`<div class="crumbs">${names.map((n,i)=>`<span class="${i===at?"on":i<at?"done":""}"><em>${i+1}</em>${n}</span>`).join("")}</div>`;
   let h="",foot="十字キー／左スティック：選ぶ　A / Enter：決定　B / Esc：戻る　（切り替え項目は決定→左右→決定）";
   if(page==="title"){
-    h=`<div class="chev"></div><div class="title"><div><p class="kicker">TOUGE ／ CIRCUIT ／ STREET</p><h1>TOUGE<span>SPEC</span></h1><p>REAL STREET RACING</p>${act("PRESS START",()=>goPage("players"),"press","data-first")}</div><div id="view3d"></div></div>
+    h=`<div class="chev"></div><div class="title"><div><p class="kicker">TOUGE ／ CIRCUIT ／ STREET</p><h1>CTR<span>RACING</span></h1><p>REAL STREET RACING</p>${act("PRESS START",()=>goPage("players"),"press","data-first")}</div><div id="view3d"></div></div>
       <div class="ticker"><div>${Array(2).fill(`13 CUPS　／　${COURSES.length-1} COURSES　／　${CARS.length} MACHINES　／　4 PLAYERS SPLIT SCREEN　／　`).join("")}</div></div>`;
   }else if(page==="players"){
     h=head("プレイ人数","PLAYERS")+crumbs+`<div class="cards">${[1,2,3,4].map(n=>act(`<strong>${n}</strong><b>${n===1?"ひとりで":n+"人で"}</b><small>${["全画面","上下分割","3分割＋マップ","4分割"][n-1]}</small>`,()=>{players=n;carP=0;reset();goPage("car");},"pcard",n===players?"data-first":"")).join("")}</div><div class="sub">${act("コントローラー設定",()=>goPage("pads"),"chip")}<span>${l.length?l.length+"台のコントローラーを接続中":"キーボードで操作中"}</span></div>`;
@@ -1459,12 +1467,21 @@ function paceSign(x,y,size,note){
   hc.beginPath();hc.moveTo(...tip);hc.lineTo(end[0]+hx*4-hy*14,end[1]+hy*4+hx*14);hc.lineTo(end[0]+hx*4+hy*14,end[1]+hy*4-hx*14);hc.fill();
   hc.restore();
 }
+function pikon(){ // 「ぴこーん」：短い「ぴ」のあとに、伸びる「こーん」
+  if(!au)return;au.resume();
+  const t=au.currentTime;
+  for(const[hz,at,len,vol_] of[[1175,0,.09,.22],[1760,.085,.55,.26],[3520,.085,.25,.05]]){
+    const o=au.createOscillator(),g=au.createGain();o.type="sine";o.frequency.value=hz;
+    g.gain.setValueAtTime(.001,t+at);g.gain.exponentialRampToValueAtTime(vol_,t+at+.012);g.gain.exponentialRampToValueAtTime(.001,t+at+len);
+    o.connect(g).connect(au.destination);o.start(t+at);o.stop(t+at+len+.02);}
+}
 function pacenote(me,x,y,vw,vh,u){
   if(!paceOn||state!=="race"||me.done||time<1)return; // 「GO!」と重ねない
   const list=paceNotes(),ahead=Math.max(75,Math.abs(me.v)*2.6);
   const near=list.map(q=>{const into=mod(Math.floor(me.idx)-q.start);return{q,d:into<q.len-2?0:mod(q.start-Math.floor(me.idx))*seg};}).filter(n=>n.d<ahead).sort((a,b)=>a.d-b.d);
   if(!near.length)return;
   const {q,d}=near[0],top=y+vh*(dopa?.25:.17),size=92*u,cx=x+vw/2;
+  if(me.noteKey!==q.start){me.noteKey=q.start;pikon();} // 新しい標識が出たときに一度だけ鳴らす
   paceSign(cx,top,size,q);
   text(`${GRADES[q.grade].name}${q.dir>0?"右":"左"}`,cx,top+size*.68,22*u,GRADES[q.grade].col,"center");
   if(d>8)text(`${Math.round(d/5)*5}m`,cx,top+size*.92,17*u,"#fff","center");
@@ -1593,6 +1610,8 @@ function loop(now){
   const dt=Math.max(0,Math.min(.05,(now-prev)/1000));prev=now;update(dt);puff(state==="pause"?0:dt);render(state==="pause"?0:dt);
 }
 requestAnimationFrame(loop);
+// ---------- PWA：Webサーバーから開いたときだけオフライン用に保存する ----------
+if(typeof navigator!=="undefined"&&navigator.serviceWorker&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(e=>console.warn("オフライン保存に失敗しました",e));
 </script>
 </body>
 </html>
