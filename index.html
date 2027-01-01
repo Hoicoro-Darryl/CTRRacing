@@ -139,7 +139,7 @@ kbd{display:inline-block;min-width:20px;padding:2px 5px;margin-right:6px;text-al
 #menu.p-course,#menu.p-join,#menu.p-manual{background:#0c0e11d8}#menu.p-lan{background:linear-gradient(90deg,#0c0e11f0 0 42%,#0c0e1100 84%)}#menu.p-room{background:linear-gradient(90deg,#0c0e11e0 0 30%,#0c0e1140 50%,#0c0e11e0 74%)}
 .nm{display:flex;align-items:center;gap:14px;font-weight:700}.nm input,.man textarea,.ta textarea{flex:1;min-width:0;width:100%;padding:11px 14px;font:700 17px var(--jp);color:#101214;background:#f4f2e9;border:0;border-radius:4px}.man textarea,.ta textarea{font:13px/1.5 ui-monospace,monospace;resize:none;word-break:break-all}input:focus-visible,textarea:focus-visible{outline:3px solid var(--lamp)}
 .ask .go small{display:block;font-size:12.5px;font-weight:400;margin-top:3px}#menu .lan .go,#menu .lan .opt{text-align:left;display:block;font-weight:900;font-size:19px;padding:15px 22px}#menu .lan .opt small{font-size:12.5px;margin-top:3px}.ask.lan p{font-size:13px;color:var(--dim)}#menu .nmsg{color:var(--lamp)!important;font-size:14px;line-height:1.7;font-weight:700}
-.join{flex:1;display:grid;grid-template-columns:1fr min(340px,40vw);gap:5vw;align-items:center;width:min(1000px,100%)}.join>div:first-child{display:grid;gap:16px}.code{display:flex;gap:8px}.code i{flex:1;max-width:84px;height:min(15vh,104px);display:flex;align-items:center;justify-content:center;font:900 min(10vh,64px)/1 var(--num);background:#f4f2e91f;border-bottom:4px solid var(--lamp)}.join p{font-size:14px;line-height:1.7}.ta{display:grid;gap:6px;font-size:12.5px;color:var(--dim)}.join .chip{justify-self:start}
+#menu .ndg{font:12px/1.6 ui-monospace,monospace;color:#cfd3d8;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.join{flex:1;display:grid;grid-template-columns:1fr min(340px,40vw);gap:5vw;align-items:center;width:min(1000px,100%)}.join>div:first-child{display:grid;gap:16px}.code{display:flex;gap:8px}.code i{flex:1;max-width:84px;height:min(15vh,104px);display:flex;align-items:center;justify-content:center;font:900 min(10vh,64px)/1 var(--num);background:#f4f2e91f;border-bottom:4px solid var(--lamp)}.join p{font-size:14px;line-height:1.7}.ta{display:grid;gap:6px;font-size:12.5px;color:var(--dim)}.join .chip{justify-self:start}
 .pad10{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#menu .key{height:min(12vh,76px);font:900 26px var(--num)}#menu .key.ok{--b:var(--tail);font-size:18px}
 .room{flex:1;display:flex;justify-content:space-between;gap:4vw;align-items:flex-start;min-height:0}.mem{display:grid;gap:4px;width:min(360px,42vw)}.mem .rk strong{width:auto;font-size:13px;white-space:nowrap;margin-left:auto}.mem p{font-size:12.5px;color:var(--dim);margin-top:4px}.mem .rk span{width:auto}.side{width:min(300px,38vw);text-align:right}.side small{display:block;font-weight:700;color:var(--lamp);font-size:14px}.side .num{display:block;font:900 min(12vh,84px)/1 var(--num);letter-spacing:-.02em}.side p{font-size:12.5px;line-height:1.7;margin-top:6px}.side .big{font-size:clamp(16px,2vw,24px);font-weight:900}.qr{width:min(26vh,200px);display:inline-block;margin-top:10px;border-radius:4px}
 .rbtn{display:flex;gap:8px;flex-wrap:wrap}#menu .rbtn .go{min-width:min(340px,50vw)}#menu .rbtn .opt{flex:none}
@@ -3629,8 +3629,8 @@ const drawn=()=>ghostCar&&gp&&gp.ta&&state!=="intro"&&Math.hypot(ghostCar.x-cars
 const coursePage=head=>`${head(CUPS[cup][0]+"カップ")}<div class="crs">${CUPS[cup][1].map((c,n)=>{const r=mode==="ta"?taGet(c)[0]:null;return act(`${outline(c)}<span><small>${COURSES[c].fin?"FINAL":n+1}</small><b>${COURSES[c].name}</b>${mode==="ta"?`<em>${r?`ベスト ${fmt(r.t)}　${CARS[r.car].name}`:"記録なし"}</em>`:""}</span>`,()=>startCourse(c),"crb",course===c?"data-first":"");}).join("")}</div>`;
 // ---------- LAN対戦 ----------
 // 端末どうしをWebRTCで直接つなぐ。相手を見つけるときだけ、部屋番号の受付サーバーか手渡しのコードを使う
-const NVER=1,NMAX=8;
-const NET={on:false,host:false,id:0,peers:new Map(),list:[],room:"",S:null,goAt:0,off:0,rtt:1e9,msg:"",busy:"",cfg:"",seen:new Set(),acc:0,acc2:0,sig:"wss://0.peerjs.com/peerjs"};
+const NVER=2,NMAX=8;
+const NET={on:false,host:false,id:0,peers:new Map(),list:[],room:"",S:null,goAt:0,off:0,rtt:1e9,msg:"",busy:"",cfg:"",seen:new Set(),acc:0,acc2:0,sig:"wss://0.peerjs.com/peerjs",mqu:"wss://broker.emqx.io:8084/mqtt",mic:null,diag:"",fail:false};
 let myName="";try{myName=(localStorage.getItem("touge-name")||"").slice(0,10);}catch(e){}if(!myName)myName="ドライバー"+(Math.random()*90+10|0);
 let joinCode="",wake=null;
 const nNow=()=>performance.now()+NET.off,cleanName=t=>String(t||"").replace(/[<>&"'\u0000-\u001f]/g,"").trim().slice(0,10)||"ドライバー";
@@ -3640,20 +3640,23 @@ const b64u=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"
 function sdpPack(s){
   const f=k=>(new RegExp("a="+k+":(\\S+)").exec(s)||[])[1]||"",B=[NVER],str=t=>{B.push(t.length);for(const c of t)B.push(c.charCodeAt(0));};
   str(f("ice-ufrag"));str(f("ice-pwd"));const fp=/a=fingerprint:sha-256 (\S+)/i.exec(s);if(!fp)throw Error("fp");for(const h of fp[1].split(":"))B.push(parseInt(h,16));
-  const C=[...s.matchAll(/a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ host/gi)].map(m=>[m[1],+m[2]]).filter(c=>c[1]>9&&!/^(127\.|::1|169\.254)/.test(c[0])).slice(0,8);B.push(C.length);
-  for(const[a,p]of C){const u=/^([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})\.local$/i.exec(a);if(u){B.push(0);for(const h of u.slice(1).join("").match(/../g))B.push(parseInt(h,16));}else{B.push(1);str(a);}B.push(p>>8,p&255);}
+  const C=[...s.matchAll(/a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ (host|srflx)/gi)].map(m=>[m[1],+m[2],m[3].toLowerCase()==="srflx"]).filter(c=>c[1]>9&&!/^(127\.|::1|169\.254)/.test(c[0])).slice(0,8);B.push(C.length);
+  for(const[a,p,x]of C){const u=/^([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})\.local$/i.exec(a);if(u){B.push(0);for(const h of u.slice(1).join("").match(/../g))B.push(parseInt(h,16));}else{B.push(x?2:1);str(a);}B.push(p>>8,p&255);}
   return b64u(B);
 }
 function sdpOpen(code,type){
   const B=ub64(code.trim());let i=0;const by=()=>{if(i>=B.length)throw Error("short");return B[i++];},str=()=>{let s="",n=by();while(n--)s+=String.fromCharCode(by());return s;},hx=n=>{let s="";while(n--)s+=by().toString(16).padStart(2,"0");return s;};
   if(by()!==NVER)throw Error("version");const u=str(),w=str(),fp=hx(32).toUpperCase().match(/../g).join(":"),n=by(),C=[];if(!/^[\w+\/=-]{4,}$/.test(u+w))throw Error("bad");
-  for(let k=0;k<n&&k<8;k++){let a;if(by()===0){const h=hx(16);a=[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join("-")+".local";}else a=str();const p=by()*256+by();if(/^[0-9a-zA-Z.:-]+$/.test(a))C.push([a,p]);}
-  return{type,sdp:["v=0","o=- 1 2 IN IP4 127.0.0.1","s=-","t=0 0","a=group:BUNDLE 0","a=msid-semantic: WMS","m=application 9 UDP/DTLS/SCTP webrtc-datachannel","c=IN IP4 0.0.0.0",...C.map(([a,p],k)=>`a=candidate:${k+1} 1 udp ${2122260223-k*256} ${a} ${p} typ host`),"a=ice-ufrag:"+u,"a=ice-pwd:"+w,"a=fingerprint:sha-256 "+fp,"a=setup:"+(type==="offer"?"actpass":"active"),"a=mid:0","a=sctp-port:5000","a=max-message-size:262144",""].join("\r\n")};
+  for(let k=0;k<n&&k<8;k++){let a;const ty=by();if(ty===0){const h=hx(16);a=[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join("-")+".local";}else a=str();const p=by()*256+by();if(/^[0-9a-zA-Z.:-]+$/.test(a))C.push([a,p,ty===2]);}
+  return{type,sdp:["v=0","o=- 1 2 IN IP4 127.0.0.1","s=-","t=0 0","a=group:BUNDLE 0","a=msid-semantic: WMS","m=application 9 UDP/DTLS/SCTP webrtc-datachannel","c=IN IP4 0.0.0.0",...C.map(([a,p,x],k)=>`a=candidate:${k+1} 1 udp ${(x?1686052607:2122260223)-k*256} ${a} ${p} typ ${x?"srflx raddr 0.0.0.0 rport 0":"host"}`),"a=ice-ufrag:"+u,"a=ice-pwd:"+w,"a=fingerprint:sha-256 "+fp,"a=setup:"+(type==="offer"?"actpass":"active"),"a=mid:0","a=sctp-port:5000","a=max-message-size:262144",""].join("\r\n")};
 }
-const gathered=pc=>new Promise(r=>{if(pc.iceGatheringState==="complete")return r();const t=setTimeout(r,2500);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r();}});});
+const gathered=pc=>new Promise(r=>{if(pc.iceGatheringState==="complete")return r();const t=setTimeout(r,3000);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r();}});});
+const ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun.cloudflare.com:3478"]},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}];
+const cands=d=>{const n={};for(const m of String(d&&d.sdp||"").matchAll(/a=candidate:\S+ 1 (\w+) \d+ (\S+) \d+ typ (\w+)/g)){const k=m[3]==="host"?/\.local$/.test(m[2])?"mdns":"ip":m[3];n[k]=(n[k]||0)+1;}return Object.entries(n).map(([k,v])=>k+v).join(",")||"なし";};
+const diag=p=>`診断：受付 ${p.sg||"なし"}／自分 ${cands(p.pc.localDescription)}／相手 ${cands(p.pc.remoteDescription)}／接続 ${[...new Set(p.ice)].join(">")||"未開始"}`;
 function newPeer(){
-  const pc=new RTCPeerConnection({iceServers:[]}),p={pc,id:-1,open:false,r:pc.createDataChannel("r",{negotiated:true,id:0}),u:pc.createDataChannel("u",{negotiated:true,id:1,ordered:false,maxRetransmits:0})};
-  p.u.binaryType="arraybuffer";p.r.onopen=()=>{p.open=true;clearTimeout(p.tm);if(NET.host)return;NET.busy="";nSend(p,{t:"hello",v:NVER,n:COURSES.length,me:mySel()});};
+  const pc=new RTCPeerConnection({iceServers:ICE}),p={pc,ice:[],sg:"",id:-1,open:false,r:pc.createDataChannel("r",{negotiated:true,id:0}),u:pc.createDataChannel("u",{negotiated:true,id:1,ordered:false,maxRetransmits:0})};
+  p.u.binaryType="arraybuffer";pc.addEventListener("iceconnectionstatechange",()=>p.ice.push(pc.iceConnectionState));p.r.onopen=()=>{p.open=true;clearTimeout(p.tm);NET.fail=false;if(!NET.host)micOff();if(NET.host)return;NET.busy="";nSend(p,{t:"hello",v:NVER,n:COURSES.length,me:mySel()});};
   p.r.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&typeof m==="object")NET.host?hostMsg(p,m):guestMsg(p,m);};
   p.u.onmessage=e=>{if(e.data instanceof ArrayBuffer)netPacket(e.data,p);};
   p.r.onclose=()=>lost(p);let dt_=0;pc.onconnectionstatechange=()=>{const s=pc.connectionState;clearTimeout(dt_);if(s==="failed"||s==="closed")lost(p);else if(s==="disconnected")dt_=setTimeout(()=>lost(p),7000);};
@@ -3664,8 +3667,9 @@ async function mkAnswer(p,code){await p.pc.setRemoteDescription(sdpOpen(code,"of
 const nSend=(p,m)=>{if(p.r.readyState==="open")try{p.r.send(JSON.stringify(m));}catch(e){}},nAll=(m,not)=>{for(const p of NET.peers.values())if(p!==not)nSend(p,m);};
 const uAll=(b,not)=>{for(const p of NET.peers.values())if(p!==not&&p.u.readyState==="open"&&p.u.bufferedAmount<65536)try{p.u.send(b);}catch(e){}};
 function lost(p){
-  if(p.gone)return;p.gone=true;clearTimeout(p.tm);try{p.pc.close();}catch(e){}
-  if(NET.host){if(NET.inv===p)NET.inv=null;if(p.id>0&&NET.peers.get(p.id)===p){NET.peers.delete(p.id);NET.seen.delete(p.id);netGone(p.id);roster();}}
+  if(p.gone)return;p.gone=true;clearTimeout(p.tm);const dg=p.open?"":diag(p);try{p.pc.close();}catch(e){}
+  if(!p.open&&!NET.host){NET.diag=dg;NET.fail=true;}
+  if(NET.host){if(!p.open&&NET.on&&NET.inv!==p&&p.sg){NET.msg="入ろうとした人とつながりませんでした。";NET.diag=dg;NET.fail=true;roomPage();}if(NET.inv===p)NET.inv=null;if(p.id>0&&NET.peers.get(p.id)===p){NET.peers.delete(p.id);NET.seen.delete(p.id);netGone(p.id);roster();}}
   else if(NET.on&&NET.peers.get(0)===p)netLeave(p.open?"ホストとの接続が切れました。":NFAIL);
 }
 const NFAIL="つながりませんでした。全員が同じWi-Fi（ルーター）に入っているか、ゲスト用Wi-FiやVPNを使っていないか確認してください。";
@@ -3677,35 +3681,67 @@ function sigOpen(id,on){
   ws.onclose=()=>{clearInterval(hb);if(!s.dead){s.dead=true;on({type:"CLOSED"},s);}};return s;
 }
 const roomId=c=>"ctrracing"+NVER+"r"+c;
-function netOn(host){NET.on=true;NET.host=host;NET.id=0;NET.off=0;NET.rtt=1e9;NET.peers.clear();NET.seen.clear();NET.S=null;NET.run=null;NET.msg="";NET.cfg="";NET.inv=null;link="lan";players=1;taOff();vsKeep=null;
+// 予備の受付：公開MQTT。誰でも見られる場所なので、部屋番号から作った鍵で暗号化する
+const canMq=()=>typeof crypto!=="undefined"&&!!crypto.subtle;
+async function mqKey(c){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(c),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode("ctrracing"),iterations:50000},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);}
+function mqOpen(code,topic,on){
+  const s={dead:false,ok:false},T=new TextEncoder(),str=t=>{const b=T.encode(t);return[b.length>>8,b.length&255,...b];},pk=(t,b)=>{const l=[];let n=b.length;do{let d=n%128;n=n>>7;if(n)d|=128;l.push(d);}while(n);return new Uint8Array([t,...l,...b]);};
+  let hb=0,Q=new Uint8Array(0);const key=mqKey(code),ws=new WebSocket(NET.mqu,"mqtt");ws.binaryType="arraybuffer";
+  s.close=()=>{s.dead=true;clearInterval(hb);try{ws.close(1000,"bye");}catch(e){}};
+  s.pub=async(to,m)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await key,T.encode(JSON.stringify(m))));if(ws.readyState===1)ws.send(pk(0x30,[...str(to),...iv,...d]));};
+  ws.onopen=()=>ws.send(pk(0x10,[...str("MQTT"),4,2,0,60,...str("ctr"+Math.random().toString(36).slice(2,14))]));
+  ws.onmessage=e=>{const a=new Uint8Array(e.data),q=new Uint8Array(Q.length+a.length);q.set(Q);q.set(a,Q.length);Q=q;
+    for(;;){if(Q.length<2)return;let n=0,i=1,k=0,b;do{if(i>=Q.length||i>4)return;b=Q[i++];n|=(b&127)<<k;k+=7;}while(b&128);if(Q.length<i+n)return;const t=Q[0],B=Q.slice(i,i+n);Q=Q.slice(i+n);
+      if(t>>4===2){if(B[1]){s.close();return on(null,"closed");}ws.send(pk(0x82,[0,1,...str(topic),0]));}
+      else if(t>>4===9){s.ok=true;hb=setInterval(()=>{if(ws.readyState===1)ws.send(new Uint8Array([0xc0,0]));},30000);if(!s.dead)on(null,"ok");}
+      else if(t>>4===3){const o=2+(B[0]<<8|B[1])+(t&6?2:0);key.then(k=>crypto.subtle.decrypt({name:"AES-GCM",iv:B.slice(o,o+12)},k,B.slice(o+12))).then(d=>{if(!s.dead)on(JSON.parse(new TextDecoder().decode(d)));}).catch(()=>{});}}};
+  ws.onclose=()=>{clearInterval(hb);if(!s.dead){s.dead=true;on(null,"closed");}};return s;
+}
+const mqT=c=>"ctrracing"+NVER+"/"+c+"/";
+// マイクを許可すると、ブラウザーが本当のWi-Fi内アドレスを相手に渡せるようになる（音声は使わず、つながったら止める）
+function micOff(){if(NET.mic){for(const t of NET.mic.getTracks())t.stop();NET.mic=null;}}
+async function micOn(){try{micOff();NET.mic=await navigator.mediaDevices.getUserMedia({audio:true});return true;}catch(e){NET.msg="マイクを許可できませんでした。ブラウザーの設定で、このページのマイクを許可してください。";setup();return false;}}
+function netOn(host){NET.on=true;NET.host=host;NET.id=0;NET.off=0;NET.rtt=1e9;NET.peers.clear();NET.seen.clear();NET.S=null;NET.run=null;NET.msg="";NET.cfg="";NET.inv=NET.ws=NET.mq=NET.nx=null;NET.sigSt="";NET.diag="";NET.path="";NET.fail=false;link="lan";players=1;taOff();vsKeep=null;
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>{wake=w;}).catch(()=>{});}catch(e){}}
 function netHost(){
   if(typeof RTCPeerConnection==="undefined"){NET.msg="このブラウザーは端末どうしの通信に対応していません。";setup();return;}
   netOn(true);roster();openRoom(0);menuAt("room");
 }
+const okDesc=(d,t)=>d&&d.type===t&&typeof d.sdp==="string"&&d.sdp.length<12000?{type:t,sdp:d.sdp}:null;
+async function takeOffer(m,via,reply){ // ホスト：入りたい人の接続情報に返事をする
+  if(!m||typeof m.n!=="string"||m.n.length>24)return;NET.nx=NET.nx||new Map();const old=NET.nx.get(m.n);if(old){if(old!==1)reply(old);return;}
+  const d=okDesc(m.d,"offer");if(!d)return;if(NET.peers.size>=NMAX-1)return reply({n:m.n,e:"部屋がいっぱいです。"});NET.nx.set(m.n,1);
+  const p=newPeer();p.sg=via;p.tm=setTimeout(()=>{if(!p.open)lost(p);},32000);
+  try{await p.pc.setRemoteDescription(d);await p.pc.setLocalDescription(await p.pc.createAnswer());await gathered(p.pc);const a={n:m.n,d:{type:"answer",sdp:p.pc.localDescription.sdp}};NET.nx.set(m.n,a);reply(a);}catch(e){p.sg+=" "+e.name;lost(p);reply({n:m.n,e:"接続情報を読み取れませんでした（"+e.name+"）。"});}
+}
+function hostMq(code){ // ホスト側の予備の受付。切れたらつなぎ直す
+  if(NET.mq)NET.mq.close();if(!canMq())return;try{const q=NET.mq=mqOpen(code,mqT(code)+"h",(m,st)=>{if(!NET.on||!NET.host||NET.mq!==q)return;if(st==="ok"){NET.room=code;NET.sigSt="ok";roomPage();}else if(st==="closed")setTimeout(()=>{if(NET.on&&NET.host&&NET.mq===q)hostMq(code);},6000);else takeOffer(m,"予備",a=>q.pub(mqT(code)+"g/"+m.n,a));});}catch(e){}}
 function openRoom(n){
-  const code=NET.room||String(Math.random()*90000+10000|0);NET.sigSt="wait";
-  try{NET.ws=sigOpen(roomId(code),async(m,s)=>{
+  const code=NET.room||String(Math.random()*90000+10000|0),was=NET.sigSt==="ok";if(!was)NET.sigSt="wait";
+  try{NET.ws=sigOpen(roomId(code),(m,s)=>{
     if(!NET.on||!NET.host){s.close();return;}
-    if(m.type==="OPEN"){NET.room=code;NET.sigSt="ok";roomPage();}
-    else if(m.type==="ID-TAKEN"){s.close();NET.room="";if(n<6)openRoom(n+1);}
-    else if(m.type==="CLOSED"||m.type==="ERROR"){s.close();if(NET.sigSt!=="ok"){NET.sigSt="ng";roomPage();}else{NET.sigSt="wait";}NET.rt=setTimeout(()=>{if(NET.on&&NET.host)openRoom(0);},8000);}
-    else if(m.type==="OFFER"&&m.payload&&typeof m.payload.c==="string"){
-      const back_=c=>s.send({type:"ANSWER",dst:m.src,payload:c});if(NET.peers.size>=NMAX-1)return back_({e:"部屋がいっぱいです。"});
-      const p=newPeer();p.tm=setTimeout(()=>{if(!p.open)lost(p);},20000);try{back_({c:await mkAnswer(p,m.payload.c)});}catch(e){lost(p);back_({e:"ゲームの版が違います。全員が同じ版に更新してください。"});}}
+    if(m.type==="OPEN"){NET.room=code;NET.sigSt="ok";roomPage();if(!NET.mq)hostMq(code);}
+    else if(m.type==="ID-TAKEN"){s.close();if(NET.room===code&&was){NET.rt=setTimeout(()=>{if(NET.on&&NET.host)openRoom(0);},8000);return;}NET.room="";if(n<6)openRoom(n+1);}
+    else if(m.type==="CLOSED"||m.type==="ERROR"||m.type==="INVALID-KEY"){s.close();if(!NET.mq&&canMq()){NET.room=code;hostMq(code);}if(!(NET.mq&&NET.mq.ok)){NET.sigSt="ng";roomPage();}NET.rt=setTimeout(()=>{if(NET.on&&NET.host)openRoom(0);},8000);}
+    else if(m.type==="OFFER")takeOffer(m.payload,"通常",a=>s.send({type:"ANSWER",dst:m.src,payload:a}));
   });}catch(e){NET.sigSt="ng";}
 }
 function netJoin(code){
   if(typeof RTCPeerConnection==="undefined"){NET.msg="このブラウザーは端末どうしの通信に対応していません。";setup();return;}
-  netOn(false);NET.busy="部屋を探しています…";setup();const p=newPeer();NET.peers.set(0,p);p.tm=setTimeout(()=>{if(!p.open)netLeave(NFAIL);},22000);let got=false;
-  try{NET.ws=sigOpen("ctrguest"+Math.random().toString(36).slice(2,12),async(m,s)=>{
-    if(NET.peers.get(0)!==p){s.close();return;}
-    if(m.type==="OPEN"){try{const c=await mkOffer(p);s.send({type:"OFFER",dst:roomId(code),payload:{c}});}catch(e){netLeave(NFAIL);}}
-    else if(m.type==="ANSWER"&&m.payload&&!got){got=true;s.close();if(m.payload.e)return netLeave(cleanMsg(m.payload.e));NET.busy="つないでいます…";if(state==="menu")setup();try{await p.pc.setRemoteDescription(sdpOpen(m.payload.c,"answer"));}catch(e){netLeave(NFAIL);}}
-    else if(m.type==="EXPIRE"&&!got)netLeave(`部屋番号 ${code} が見つかりません。`);
-    else if((m.type==="CLOSED"||m.type==="ERROR")&&!got)netLeave("部屋番号の受付につながりません。インターネット接続を確認するか、コードの手渡しを使ってください。");
-  });}catch(e){netLeave(NFAIL);}
+  const mic=NET.mic;netOn(false);NET.mic=mic;NET.fail=false;NET.diag="";NET.busy="部屋を探しています…";setup();const p=newPeer(),n=Math.random().toString(36).slice(2,14),live=()=>NET.on&&NET.peers.get(0)===p&&!p.gone;NET.peers.set(0,p);
+  let got=false,s1="",s2=canMq()?"":"x",pub=false;const S=[],bad=t=>{NET.diag=diag(p);NET.fail=true;netLeave(t);};
+  p.tm=setTimeout(()=>{if(!p.open&&live())bad(got?NFAIL:`部屋番号 ${code} から返事がありません。番号と、ホストの画面がロビーのままかを確認してください。`);},32000);
+  const offer=mkDesc(p).then(d=>({n,d})),ans=async(m,via)=>{if(got||!live()||!m||m.n!==n)return;got=true;p.sg=via;NET.ws&&NET.ws.close();NET.mq&&NET.mq.close();if(m.e)return bad(cleanMsg(m.e));clearTimeout(p.tm);p.tm=setTimeout(()=>{if(!p.open&&live())bad(NFAIL);},15000);NET.busy="端末どうしをつないでいます…";if(state==="menu")setup();const d=okDesc(m.d,"answer");try{await p.pc.setRemoteDescription(d);}catch(e){p.sg+=" "+e.name;bad(NFAIL);}};
+  const spare=async()=>{if(pub||got||!live()||s2!=="ok")return;pub=true;p.sg+="予備へ送信 ";const o=await offer;if(live())NET.mq.pub(mqT(code)+"h",o);};
+  const dead=()=>{if(got||!live())return;if(s1==="x"&&s2==="x")bad("部屋番号の受付につながりません。インターネット接続を確認するか、コードの手渡しを使ってください。");};
+  try{NET.ws=sigOpen("ctrguest"+n,async(m,s)=>{if(!live()){s.close();return;}
+    if(m.type==="OPEN"){s1="ok";p.sg+="通常へ送信 ";const o=await offer;if(live())s.send({type:"OFFER",dst:roomId(code),payload:o});}
+    else if(m.type==="ANSWER")ans(m.payload,"通常");
+    else if(m.type==="EXPIRE"){if(!got&&s2==="x")bad(`部屋番号 ${code} が見つかりません。`);else spare();}
+    else if(["CLOSED","ERROR","INVALID-KEY"].includes(m.type)){s.close();s1="x";spare();dead();}});}catch(e){s1="x";}
+  if(canMq())try{NET.mq=mqOpen(code,mqT(code)+"g/"+n,(m,st)=>{if(st==="ok"){s2="ok";if(s1==="x")spare();else setTimeout(spare,5000);}else if(st==="closed"){s2="x";dead();}else ans(m,"予備");});}catch(e){s2="x";}
 }
+async function mkDesc(p){await p.pc.setLocalDescription(await p.pc.createOffer());await gathered(p.pc);return{type:"offer",sdp:p.pc.localDescription.sdp};}
 const cleanMsg=t=>esc(String(t)).slice(0,80);
 // ネットなし：招待コードと返事コードを手渡しする
 async function invite(){const p=NET.inv=newPeer();NET.invC="";try{const c=await mkOffer(p);if(NET.inv===p)NET.invC=c;}catch(e){}if(page==="manual")setup();}
@@ -3716,9 +3752,9 @@ async function takeInvite(t){
   if(NET.peers.get(0)===p)menuAt("manual");
 }
 const pickCode=(t,k)=>{t=String(t).trim();const m=new RegExp("#"+k+"=([\\w-]+)").exec(t);return m?m[1]:t.replace(/\s+/g,"");};
-function netClose(){if(NET.ws)NET.ws.close();clearTimeout(NET.rt);const P=[...NET.peers.values()];if(NET.inv)P.push(NET.inv);NET.on=false;for(const p of P){nSend(p,{t:"bye"});p.gone=true;clearTimeout(p.tm);setTimeout(()=>{try{p.pc.close();}catch(e){}},150);}
+function netClose(){micOff();if(NET.ws)NET.ws.close();if(NET.mq)NET.mq.close();NET.ws=NET.mq=NET.nx=null;clearTimeout(NET.rt);const P=[...NET.peers.values()];if(NET.inv)P.push(NET.inv);NET.on=false;for(const p of P){nSend(p,{t:"bye"});p.gone=true;clearTimeout(p.tm);setTimeout(()=>{try{p.pc.close();}catch(e){}},150);}
   NET.peers.clear();NET.inv=null;NET.S=null;NET.run=null;NET.room="";NET.repC=NET.busy="";NET.list=[];NET.host=false;if(keepK!==null){klass=keepK;keepK=null;}if(keepD!==null){dopa=keepD;keepD=null;}if(wake){try{wake.release();}catch(e){}wake=null;}}
-function netLeave(msg){const was=state;netClose();loading=null;$("load").className="off";gp=null;NET.msg=msg||"";menuAt("lan");}
+function netLeave(msg){const was=state;netClose();loading=null;$("load").className="off";gp=null;NET.msg=msg||"";const j=NET.fail&&joinCode.length===5;if(!NET.fail)NET.diag="";menuAt(j?"join":"lan");}
 let keepK=null,keepD=null;
 addEventListener("pagehide",()=>{if(NET.on)for(const p of NET.peers.values())nSend(p,{t:"bye"});});
 // ---------- 名簿 ----------
@@ -3763,7 +3799,7 @@ function hostMsg(p,m){
   if(m.t==="hello"){if(p.id>0)return;if(m.v!==NVER||m.n!==COURSES.length){nSend(p,{t:"no",m:"ゲームの版が違います。全員が同じ版に更新してください。"});setTimeout(()=>lost(p),300);return;}
     let id=1;while(NET.peers.has(id))id++;if(id>=NMAX){nSend(p,{t:"no",m:"部屋がいっぱいです。"});setTimeout(()=>lost(p),300);return;}
     if(NET.inv===p){NET.inv=null;NET.msg=`${cleanName(m.me&&m.me.name)} が入りました。`;if(page==="manual"&&state==="menu")menuAt("room");}
-    p.id=id;p.sel=m.me;NET.peers.set(id,p);nSend(p,{t:"you",id});roster();
+    if(NET.fail){NET.fail=false;NET.msg=NET.diag="";micOff();}p.id=id;p.sel=m.me;NET.peers.set(id,p);nSend(p,{t:"you",id});roster();
     if(NET.S&&NET.S.ow){owAdd();nSend(p,Object.assign({},NET.S,{ot:[COURSES[course].ot||0,COURSES[course].ow_||0]}));}return;}
   if(p.id<1)return;
   if(m.t==="sel"){p.sel=m.me;roster();}
@@ -3773,7 +3809,7 @@ function hostMsg(p,m){
   else if(m.t==="bye")lost(p);
 }
 function guestMsg(p,m){
-  if(m.t==="you"){NET.id=m.id|0;NET.sync=0;for(let i=0;i<5;i++)setTimeout(netPing,i*120);if(NET.ws)NET.ws.close();menuAt("room");}
+  if(m.t==="you"){NET.id=m.id|0;NET.sync=0;for(let i=0;i<5;i++)setTimeout(netPing,i*120);if(NET.ws)NET.ws.close();if(NET.mq)NET.mq.close();menuAt("room");setTimeout(netPath,1500);}
   else if(m.t==="no"){netLeave(cleanMsg(m.m));}
   else if(m.t==="list"&&Array.isArray(m.list)){takeList(m.list.slice(0,NMAX).map(q=>okSel(q,q.id&7)));NET.cfg=cleanMsg(m.cfg||"");NET.hostRun=!!m.run;if(NET.S)owAdd();roomPage();}
   else if(m.t==="pong"){const now=performance.now(),r=now-m.a;if(r<NET.rtt*1.15+1){NET.rtt=Math.min(r,NET.rtt*1.02+.1);NET.off=m.b+r/2-now;}}
@@ -3785,6 +3821,7 @@ function guestMsg(p,m){
   else if(m.t==="room"){NET.S=null;loading=null;$("load").className="off";gp=null;menuAt("room");}
   else if(m.t==="bye")netLeave("ホストが部屋を閉じました。");
 }
+async function netPath(){const p=NET.peers.get(0);if(!p||p.gone)return;try{const st=await p.pc.getStats(),m=new Map();st.forEach(v=>m.set(v.id,v));let q=null;m.forEach(v=>{if(v.type==="transport"&&v.selectedCandidatePairId)q=m.get(v.selectedCandidatePairId);});if(!q)m.forEach(v=>{if(v.type==="candidate-pair"&&v.state==="succeeded"&&(v.nominated||v.selected))q=v;});const a=q&&m.get(q.localCandidateId),b=q&&m.get(q.remoteCandidateId);NET.path=[a,b].some(c=>c&&c.candidateType==="relay")?"中継サーバー経由":"直接";}catch(e){NET.path="";}roomPage();}
 const netPing=()=>{if(NET.on&&!NET.host)nAll({t:"ping",a:performance.now()});};
 function netWx(m){NET.mute=true;owWx(m.a|0,m.b|0);NET.mute=false;if(state==="pause"&&OW&&!gfxOpen&&!$("owm")&&$("overlay").className==="full pz owp")pauseMenu(cursor);}
 function netRoom(){NET.S=null;vsKeep=null;gp=null;nAll({t:"room"});menuAt("room");roster();}
@@ -3844,18 +3881,18 @@ const webUrl=()=>/^https?:$/.test(location.protocol)?location.origin+location.pa
 const qrTag=t=>{try{const q=qrMake(t);let d="";q.forEach((r,y)=>r.forEach((v,x)=>{if(v)d+=`M${x} ${y}h1v1h-1z`;}));const n=q.length;return`<svg class="qr" viewBox="-3 -3 ${n+6} ${n+6}" role="img" aria-label="QRコード"><rect x="-3" y="-3" width="${n+6}" height="${n+6}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;}catch(e){return"";}};
 const nameBox=()=>`<label class="nm"><span>名前</span><input id="nname" maxlength="10" autocomplete="off" value="${cleanName(myName)}"></label>`;
 function netPage(pg,head){
-  const msg=NET.msg?`<p class="nmsg" role="status">${NET.msg}</p>`:"";
+  const msg=NET.msg?`<p class="nmsg" role="status">${NET.msg}</p>${NET.diag?`<p class="ndg">${esc(NET.diag)}</p>`:""}`:"";
   if(pg==="lan")return head("同じWi-Fiで対戦")+`<div class="ask lan">${nameBox()}${msg}${act("部屋を作る<small>この端末がホストになり、モードとコースを決めます</small>",netHost,"go","data-first")}${act("部屋に入る<small>ホストの画面に出ている番号を入れます</small>",()=>{NET.msg="";goPage("join");},"opt")}<p>最大${NMAX}人。1人1台で、全員が同じWi-Fi（ルーター）につないでください。</p></div>`;
   if(pg==="join"){const k=n=>act(n,()=>joinKey(n),"key",n==="1"?"data-first":"");
-    return head("部屋に入る")+`<div class="join"><div><div class="code">${[0,1,2,3,4].map(i=>`<i>${joinCode[i]||""}</i>`).join("")}</div>${NET.busy?`<p class="nmsg" role="status">${NET.busy}</p>`:msg||"<p>ホストの画面に出ている5けたの番号を入れてください。</p>"}<label class="ta"><span>ネットなしのとき：ホストの招待コードを貼り付け</span><textarea id="ninv" rows="2" spellcheck="false" autocomplete="off"></textarea></label>${act("招待コードで入る",()=>{const t=$("ninv").value;if(t.trim())takeInvite(t);},"chip")}</div><div class="pad10">${"123456789".split("").map(k).join("")}${act("消す",()=>joinKey("x"),"key")}${k("0")}${act("入る",()=>joinKey("ok"),"key ok")}</div></div>`;}
+    return head("部屋に入る")+`<div class="join"><div><div class="code">${[0,1,2,3,4].map(i=>`<i>${esc(joinCode[i]||"")}</i>`).join("")}</div>${NET.busy?`<p class="nmsg" role="status">${NET.busy}</p>`:msg||"<p>ホストの画面に出ている5けたの番号を入れてください。</p>"}${NET.fail&&!NET.busy?act("マイクを許可してもう一度つなぐ<small>端末どうしが見つけやすくなります。録音はせず、つながったら止めます</small>",async()=>{if(await micOn())netJoin(joinCode);},"opt")+act("番号を入れ直す",()=>{joinCode="";NET.fail=false;NET.msg=NET.diag="";setup();},"chip"):""}<label class="ta"><span>ネットなしのとき：ホストの招待コードを貼り付け</span><textarea id="ninv" rows="2" spellcheck="false" autocomplete="off"></textarea></label>${act("招待コードで入る",()=>{const t=$("ninv").value;if(t.trim())takeInvite(t);},"chip")}</div><div class="pad10">${"123456789".split("").map(k).join("")}${act("消す",()=>joinKey("x"),"key")}${k("0")}${act("入る",()=>joinKey("ok"),"key ok")}</div></div>`;}
   if(pg==="room"){const u=webUrl(),L=NET.list;
-    const side=NET.host?(NET.sigSt==="ok"?`<small>部屋番号</small><strong class="num">${NET.room}</strong>${u?`${qrTag(u+"#room="+NET.room)}<p>スマホのカメラで読み取ると、そのまま入れます</p>`:"<p>ほかの端末で「部屋に入る」を選び、この番号を入れてください</p>"}`:NET.sigSt==="ng"?`<small>部屋番号を出せません</small><p>インターネットにつながらないようです。下の「ネットなしで招待」を使えます。</p>`:"<small>部屋番号を用意しています…</small>"):`<small>ホストの選択</small><p class="big">${NET.hostRun?"レース中です。終わるとここに戻ります":NET.cfg||"ホストがモードを選ぶのを待っています"}</p>`;
-    return head("ロビー")+`<div class="room"><div class="mem">${L.map(q=>`<div class="rk${q.id===NET.id?" me":""}"><u style="background:${rgb(colors[q.col])}"></u><span>${q.name}<small>${CARS[q.car].name}</small></span><strong>${q.id===0?"ホスト":""}</strong></div>`).join("")}<p>${L.length}人 / 最大${NMAX}人</p></div><div class="side">${side}</div></div>${msg}<div class="rbtn">${NET.host?act("モード選択へ",()=>{NET.msg="";goPage("mode");},"go","data-first")+act("ネットなしで招待",()=>{NET.msg="";goPage("manual");if(!NET.inv)invite();},"opt"):act("車と色を選ぶ",()=>{carP=0;goPage("car");},"go","data-first")}</div>`;}
+    const side=NET.host?(NET.sigSt==="ok"?`<small>部屋番号</small><strong class="num">${NET.room}</strong>${u?`${qrTag(u+"#room="+NET.room)}<p>スマホのカメラで読み取ると、そのまま入れます</p>`:"<p>ほかの端末で「部屋に入る」を選び、この番号を入れてください</p>"}`:NET.sigSt==="ng"?`<small>部屋番号を出せません</small><p>インターネットにつながらないようです。下の「ネットなしで招待」を使えます。</p>`:"<small>部屋番号を用意しています…</small>"):`<small>ホストの選択</small><p class="big">${NET.hostRun?"レース中です。終わるとここに戻ります":NET.cfg||"ホストがモードを選ぶのを待っています"}</p>${NET.path?`<p>接続：${NET.path}　応答 ${Math.max(1,Math.round(NET.rtt))}ms</p>`:""}`;
+    return head("ロビー")+`<div class="room"><div class="mem">${L.map(q=>`<div class="rk${q.id===NET.id?" me":""}"><u style="background:${rgb(colors[q.col])}"></u><span>${q.name}<small>${CARS[q.car].name}</small></span><strong>${q.id===0?"ホスト":""}</strong></div>`).join("")}<p>${L.length}人 / 最大${NMAX}人</p></div><div class="side">${side}</div></div>${msg}<div class="rbtn">${NET.host?act("モード選択へ",()=>{NET.msg="";goPage("mode");},"go","data-first")+act("ネットなしで招待",()=>{NET.msg="";goPage("manual");if(!NET.inv)invite();},"opt")+(NET.fail?act("マイクを許可してつながりやすくする",async()=>{if(await micOn()){NET.fail=false;NET.diag="";NET.msg="準備できました。相手にもう一度入ってもらってください。";setup();}},"opt"):""):act("車と色を選ぶ",()=>{carP=0;goPage("car");},"go","data-first")}</div>`;}
   const u=webUrl(),code=NET.host?NET.invC:NET.repC,full=code?(u?u+"#"+(NET.host?"i":"a")+"="+code:code):"";
   return head("ネットなしでつなぐ")+`<div class="man"><div>${NET.host?`<b>1. 招待コードを相手に渡す</b><p>${u?"QRコードをスマホのカメラで読み取ってもらうか、":""}コピーして送ってください。1人につき1つです。</p>`:`<b>返事コードをホストに渡す</b><p>${u?"ホストのスマホで読み取ってもらうか、":""}コピーして送ってください。ホストが受け取ると自動でつながります。</p>`}<textarea id="ncode" readonly rows="3" spellcheck="false">${full||"コードを作っています…"}</textarea>${act("コピー",()=>copyText(full),"chip",NET.host?"":"data-first")}${NET.host?`<b>2. 相手の返事コードを貼り付ける</b><textarea id="nrep" rows="3" spellcheck="false" autocomplete="off"></textarea>${act("つなぐ",()=>{const t=$("nrep").value;if(t.trim())takeReply(t);},"go","data-first")}`:""}${msg}</div>${full?qrTag(full):""}</div>`;
 }
 function copyText(t){if(!t)return;const ok=()=>{NET.msg="コピーしました。";const r=$("nrep")&&$("nrep").value;setup();if(r)$("nrep").value=r;};const old=()=>{const e=$("ncode");if(e){e.focus();e.select();try{document.execCommand("copy");ok();}catch(x){}}};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old();}
-function joinKey(k){if(NET.busy)return;if(k==="x")joinCode=joinCode.slice(0,-1);else if(k==="ok"){if(joinCode.length===5){netJoin(joinCode);return;}NET.msg="5けたの番号を入れてください。";}else if(joinCode.length<5){joinCode+=k;NET.msg="";if(joinCode.length===5){netJoin(joinCode);return;}}setup();}
+function joinKey(k){if(NET.busy)return;if(k==="x"){NET.fail=false;NET.diag="";}if(k==="x")joinCode=joinCode.slice(0,-1);else if(k==="ok"){if(joinCode.length===5){netJoin(joinCode);return;}NET.msg="5けたの番号を入れてください。";}else if(joinCode.length<5){joinCode+=k;NET.msg="";if(joinCode.length===5){netJoin(joinCode);return;}}setup();}
 addEventListener("keydown",e=>{const t=e.target&&e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"){e.stopImmediatePropagation();if(e.code==="Enter"&&t==="INPUT")e.target.blur();return;}
   if(state==="menu"&&page==="join"){const m=/^(?:Digit|Numpad)(\d)$/.exec(e.code);if(m||e.code==="Backspace"&&joinCode){e.preventDefault();e.stopImmediatePropagation();joinKey(m?m[1]:"x");}}},true);
 function netInputs(){const e=$("nname");if(e&&e.addEventListener)e.oninput=()=>{myName=e.value;try{localStorage.setItem("touge-name",cleanName(myName));}catch(x){}};}
