@@ -227,6 +227,10 @@ kbd{display:inline-block;min-width:20px;padding:2px 5px;margin-right:6px;text-al
 @media(max-height:560px){.mk{font-size:10px}.lock{gap:4px;margin-top:4px}.lock>div{padding:3px 12px}.lock b{font-size:21px}.lock small{display:inline;font-size:10px;margin-right:8px}#menu.p-car .chips{max-height:21vh}.trd2{gap:6px}.tr2 h3{font-size:13px;margin-bottom:3px}#menu .trc{max-height:32vh}}
 @media(max-width:720px){#menu.p-car .chips{max-height:30vh}.tr2{gap:12px}#menu .trc{grid-template-columns:1fr 1fr}.kc{display:block!important}.sub{flex-wrap:wrap}}
 
+@media(min-width:721px) and (max-height:820px){#menu .chips.fam{grid-template-columns:repeat(5,1fr)!important;max-height:none!important;gap:4px}#menu .chips.fam .chip{min-height:36px!important;padding:3px 2px!important;font-size:12px!important}#menu.p-car .paintbox{margin:5px 0!important}#menu.p-car .stat{margin:2px 0!important}#menu.p-car .grd{margin-top:5px}#menu.p-car .grd .chip{padding:4px 8px!important}#menu.p-car .lock>div{display:none}#menu.p-car .car .go.off{opacity:1;background:#45454a!important;color:#f4f2e9c0!important}}
+@media(min-width:721px) and (max-height:560px){#menu .chips.fam .chip{min-height:26px!important;font-size:9.5px!important}#menu.p-car .grd small{display:none}#menu.p-car .grd .chip{padding:2px 6px!important}}
+@media(min-width:721px) and (min-height:561px) and (max-height:820px){#menu.p-car .car .opt{padding:5px 12px!important}#menu.p-car .grd small{display:none}}
+.carnav b.lnm{font-size:clamp(20px,2.7vw,40px)!important;line-height:1.15}@media(min-width:721px){#menu .car aside{flex:none}.car .stage{min-width:0}}@media(max-width:720px){.carnav b.lnm{font-size:26px!important}}
 .stage{position:relative}#menu .gar .stage{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:12px}.rev{width:min(330px,100%);padding:9px 14px 10px;background:#0c0e11b8;border-radius:4px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}.rev b{font-size:13px}.rev i{display:block;height:6px;margin-top:7px;background:#f4f2e926;position:relative;overflow:hidden}.rev i:after{content:"";position:absolute;inset:0;background:var(--paint);transform-origin:0 50%;transform:scaleX(var(--r,.1))}.rev.on{background:#f4f2e92e}.rev.hot i:after{background:#ff4a2e}
 .grd{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:5px;margin-top:7px}#menu .grd .chip{text-align:left;padding:7px 10px!important;min-width:0}.grd b{display:block;font-size:14px;font-weight:900}.grd small{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grd em{display:block;font:700 11px var(--num);color:var(--lamp)}.grd .pf small,.grd .pf em{color:inherit}#menu .grd .lk{opacity:.72}#menu .grd .lk.pf,#menu .grd .lk[aria-pressed="true"]{opacity:1}
 @media(max-height:560px){.rev{padding:4px 10px 6px;width:210px}.rev b{font-size:11px}.rev i{height:4px;margin-top:3px}#menu .gar .stage{gap:5px}.grd{gap:3px;margin-top:3px}#menu .grd .chip{padding:3px 7px!important}.grd b{font-size:11px}.grd small{display:none}.grd em{font-size:9px}}
@@ -2224,7 +2228,7 @@ const CKTH={
   "KUROSE 1600":{k:"muscle",dash:[.04,.038,.036],mid:[.07,.065,.06],trim:["wd",[.34,.17,.07]],seat:["fa",[.09,.085,.08]],st:[.5,.46,.4],roof:[.5,.48,.43],truck:0},
   Stallion:{k:"muscle",dash:[.045,.042,.042],mid:[.06,.055,.055],trim:["wd",[.36,.17,.07]],seat:["le",[.07,.06,.06]],st:[.5,.47,.42],roof:[.07,.07,.075]},
   "Ford Truck":{k:"muscle",dash:[.3,.2,.13],mid:[.42,.29,.18],trim:["pa",[.5,.5,.5]],seat:["le",[.45,.31,.19]],st:[.75,.62,.45],roof:[.62,.58,.5],truck:1}};
-const ckTheme=t=>{const q=CKTH[CARS[t].name]||CKTH.GR86;return Object.assign({name:CARS[t].name},CAB[q.k],q);};
+const ckTheme=t=>{const q=CKTH[CARS[t].name]||CKTH.GR86;return Object.assign({name:nmB(t)},CAB[q.k],q);};
 // メーターや画面の絵
 function ckAtlas(T,max){
   const S=1024,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d");g.fillStyle="#08090b";g.fillRect(0,0,S,S);
@@ -3917,7 +3921,7 @@ for(const c of NEWC){const q=ERA[c.n];if(!q)continue;Object.assign(c.s.g,q.g);Ob
 b.v.forEach(c=>{c.mk=b.mk;NEWC.push(mk(c,c.gr));MK.car[c.n]=MK.car[b.n];MKP[c.n]=MKP[b.n];});b.wh.K=1.08;mk(b,"S");}
 // ========== グレード違い（標準・スポーツ・高級） ==========
 // もとの車体から、飾り・車輪・内装・音・性能を変えて作る。番号がずれないよう、車の並びの最後に足す
-const ROLES=["標準","スポーツ","高級","最上位"];
+const ROLES=["ノーマル","スポーツ","高級","最上位"];
 const trimTools=(t,r,D)=>{ // r: 0標準 1スポーツ 2高級
   const k2=m=>r===2&&m===2?3:r===1&&m===3?2:m,T=Object.assign({},t),no=()=>{};
   T.pan=(e,P,m,o={})=>t.pan(e,P,m,r===2&&o.bz===2?Object.assign({},o,{bz:3}):r===1&&o.bz===3?Object.assign({},o,{bz:2}):o);
@@ -3990,7 +3994,47 @@ for(const[bn,fam,br,L]of TRIMS){const b=NEWC.find(c=>c.n===bn);b.fam=fam;b.role=
 for(const c of NEWC)if(c.n==="Mikado SR"||c.n.startsWith("Meridian ")&&c.role)c.snd.sc=1;
 
 for(const c of NEWC){const S=c.s;S.mk=c.n;S.mkr=c.mk;const W=z=>cgSpl(S.w,z),x=(z,f)=>W(z)+f-.022;CARS.push({name:c.n,mk:c.mk,acc:c.a[0],top:c.a[1],grip:c.a[2],turn:c.a[3],brake:c.a[4],gen:S,fam:c.fam,role:c.role});NEWW[c.n]=Object.assign({f:[S.wf,S.R,x(S.wf,S.fl[0])-(c.ww||.2),x(S.wf,S.fl[0])],r:[S.wr,S.R,x(S.wr,S.fl[1])-(c.ww||.21),x(S.wr,S.fl[1])]},c.wh);CKTH[c.n]=c.in;if(c.in.k!=="sport")CABIN[c.n]=c.in.k;}
-const MAKER={Blista:"DINKA","Schafter V12":"BENEFACTOR",Stallion:"CLASSIQUE","KUROSE 1600":"KUROSE"},mkOf=t=>CARS[t].mk||MAKER[CARS[t].name]||"";
+const MAKER={Blista:"DINKA","Schafter V12":"BENEFACTOR",Stallion:"CLASSIQUE","KUROSE 1600":"KUROSE"},mkOf=t=>CARS[t].mk||MAKER[CARS[t].name]||MAKER[CARS[CARS[t].src??t].name]||"";
+// ========== 前からある車のグレード違い ==========
+// 形は元のモデルをそのまま使い、改造パーツと同じ仕組みで飾りだけを足す。
+// パーツ：[ウイング,前,裾,後ろ下,ライン,-,-,-,ボンネット,屋根,フェンダー,マフラー,飾り(1=メッキ)]
+const OLDG=[
+["Blista",0,[["Blista R",1,1.45,[1.16,1.06,1.1,1.04,1.1],"軽さに牙を付けた、街の暴れん坊","街乗りのハッチに、競技用の足と大きく回るエンジンを与えた版。信号待ちで隣の車がこちらを見る。",[1,0,1,0,0,0,0,0,2,1,0,1,0],{style:"star",col:[.16,.16,.17],K:1.06}],
+ ["Blista LX",2,1.3,[1.01,1.02,.99,.97,1.03],"80年代の空気を、いい椅子で味わう","メッキの飾りと革の座席を足した上級版。軽いままなので、走りの楽しさも残っている。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"mesh",col:[.94,.94,.95],K:1}]]],
+["Yaris",0,[["Yaris Sport",1,1.5,[1.2,1.09,1.08,1.04,1.1],"小ささを武器に、狭い峠を駆ける","足と吸気を鍛えたゲーム独自の版。小さな車体のまま、ひとまわり大きな車を追い回せる。",[0,2,1,1,0,0,0,0,1,1,0,2,0],{style:"star",col:[.14,.14,.15],K:1.1}],
+ ["Yaris Luxe",2,1.35,[1.02,1.02,.99,.97,1.03],"小さな車に、大きな車の落ち着きを","木目と革で仕立てたゲーム独自の版。取り回しの良さはそのままに、乗り味を落ち着かせた。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"twin",col:[.94,.94,.95],K:1.06}]]],
+["Schafter V12",1,[["Schafter",0,.42,[.82,.91,.97,1.02,.98],"重役の毎日を支える、静かな基本形","V12の代わりに扱いやすい6気筒を積む基本形。鼻先が軽く、素直に曲がる。",[0,0,0,0,0,0,0,0,0,0,0,0,0],{style:"multi",col:[.78,.78,.8],K:1.02}],
+ ["Schafter Imperial",2,1.22,[.97,1,.98,.95,1.02],"12気筒を、音もなく使う贅沢","V12の力を速さではなく余裕のために使う最上級版。後席には専用の照明と冷蔵庫が付く。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"mesh",col:[.96,.96,.97],K:1.14}]]],
+["F40",0,[["F40 Circuit",1,1.35,[1.09,1.05,1.07,1.01,1.07],"走行会の主役。手加減という言葉を知らない","吸気口を増やし、前後の押さえつけを強めたゲーム独自の版。曲がる速さが一段上がる。",[0,2,0,1,0,0,0,0,2,2,0,2,0],{style:"star",col:[.12,.12,.13],K:1.08}],
+ ["F40 Touring",2,1.25,[.97,1,.98,.98,1],"むき出しの速さに、少しだけやさしさを","革とじゅうたんを足したゲーム独自の版。うるささは変わらないが、遠出する気にはなる。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"mesh",col:[.9,.72,.32],K:1.06}]]],
+["Stallion",0,[["Stallion Drag",1,1.55,[1.17,1.07,1.08,.97,1.1],"真っすぐなら誰にも負けない","ボンネットから過給器が顔を出す直線番長。曲がり角の手前では、早めに覚悟を決めること。",[1,0,0,0,0,0,0,0,6,0,0,3,0],{style:"star",col:[.55,.56,.58],K:.98}],
+ ["Stallion Royale",2,1.3,[.96,.99,.99,.97,1.05],"葉巻の似合う、大人のマッスルカー","厚い座席とメッキで飾った版。V8をゆったり鳴らしながら、大通りを流すのが正しい使い方。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"retro",col:[.96,.96,.97],K:.98}]]],
+["Supra",0,[["Supra Circuit",1,1.4,[1.1,1.05,1.08,1.03,1.08],"曲がりも覚えた、伸びの怪物","大きな羽と冷却口を備えたゲーム独自の版。得意の直線に、コーナーの速さを足した。",[2,2,1,1,0,0,0,0,2,1,0,1,0],{style:"star",col:[.46,.33,.15],K:1.12}],
+ ["Supra Touring",2,1.28,[.98,1.01,.98,.96,1.01],"長い夜の高速道路に、よく似合う","静かな足と革の内装を組み合わせたゲーム独自の版。アクセルを少し踏むだけで景色が流れる。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"mesh",col:[.95,.95,.96],K:1.1}]]],
+["RX-7",0,[["RX-7 Circuit",1,1.4,[1.1,1.05,1.07,1.02,1.08],"回して曲げる。ロータリーの切れ味を極限へ","軽い部品で鼻先を削ったゲーム独自の版。向きが変わる速さは、乗り手を選ぶ。",[2,2,1,1,0,0,0,0,1,0,1,1,0],{style:"star",col:[.9,.9,.9],K:1.1}],
+ ["RX-7 Touring",2,1.28,[.98,1,.98,.97,1.02],"甲高い音を、上質な部屋で聴く","遮音と革の座席を足したゲーム独自の版。音は残し、疲れだけを取り除いた。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"twin",col:[.94,.94,.95],K:1.1}]]],
+["N-BOX",0,[["N-BOX Sport",1,1.4,[1.28,1.12,1.1,1.03,1.1],"買い物袋を載せたまま、峠へ","背の高さを忘れさせるゲーム独自の版。見た目に油断した相手ほど、あとで悔しがる。",[1,1,1,0,0,0,0,0,0,1,1,1,0],{style:"star",col:[.12,.12,.13],K:1.14}],
+ ["N-BOX Luxe",2,1.3,[1.02,1.01,.98,.97,1.03],"軽自動車の形をした、小さな応接室","木目と明るい革で整えたゲーム独自の版。広さはそのままなので、くつろぎ方も自由。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"mesh",col:[.95,.95,.96],K:1.08}]]],
+["AE86",0,[["AE86 Sprint",1,1.5,[1.17,1.06,1.1,1.02,1.12],"下りの主役。軽さをさらに研いだ1台","内装を外し、エンジンを高く回すゲーム独自の版。下り坂で本領を発揮する。",[1,1,1,0,0,0,0,0,1,0,0,1,0],{style:"retro",col:[.16,.16,.17],K:1.04}],
+ ["AE86 Luxe",2,1.3,[.99,1.01,.98,.96,1.03],"懐かしい形を、いまの快適さで","座席と内張りを作り直したゲーム独自の版。峠よりも、海沿いの道が似合う。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"mesh",col:[.94,.94,.95],K:1.02}]]],
+["GR86",0,[["GR86 Circuit",1,1.4,[1.13,1.05,1.09,1.02,1.1],"素直さはそのまま、限界だけを上へ","幅を広げ、押さえつけを強めたゲーム独自の版。滑り出しがおだやかで、攻めやすい。",[2,2,2,1,0,0,0,0,2,1,2,1,0],{style:"star",col:[.48,.35,.15],K:1.12}],
+ ["GR86 Touring",2,1.25,[1.01,1.02,.98,.96,1.01],"週末の遠出が楽しみになるGR86","革と静けさを足したゲーム独自の版。速さよりも、気持ちよく続く道を選びたくなる。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"twin",col:[.94,.94,.95],K:1.1}]]],
+["S2000",0,[["S2000 Circuit",1,1.38,[1.11,1.05,1.08,1.02,1.08],"屋根を固め、もっと鋭く","前後に空力の部品を足したゲーム独自の版。高回転をつなぐほど、時計が縮む。",[2,2,1,1,0,0,0,0,3,1,0,1,0],{style:"star",col:[.9,.9,.9],K:1.1}],
+ ["S2000 Touring",2,1.25,[.99,1,.98,.97,1.01],"風と革の匂いを楽しむ、上品な2人乗り","内装を淡い革でそろえたゲーム独自の版。急がない日のためのS2000。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"mesh",col:[.95,.95,.96],K:1.08}]]],
+["Skyline GT-R",0,[["Skyline GT-R Circuit",1,1.4,[1.09,1.05,1.07,1.02,1.07],"四駆の安定に、容赦のない速さを","炭素の外装と大きな空力で武装したゲーム独自の版。雨でもペースが落ちにくい。",[3,2,2,1,0,0,0,0,1,1,0,1,0],{style:"star",col:[.47,.34,.15],K:1.12}],
+ ["Skyline GT-R Grand",2,1.28,[.98,1.01,.98,.96,1.02],"速さを懐に隠した、大人のGT-R","革の内装と静かな足を与えたゲーム独自の版。見た目は控えめ、中身はそのまま。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"twin",col:[.94,.94,.95],K:1.12}]]],
+["Crown Deluxe",0,[["Crown Sprint",1,1.5,[1.24,1.09,1.11,1.07,1.13],"後部座席から悲鳴が聞こえる高級車","足と心臓を入れ替えたゲーム独自の版。見た目の落ち着きとの落差を楽しむ1台。",[1,1,1,0,0,0,0,0,0,0,0,2,0],{style:"star",col:[.14,.14,.15],K:1.1}],
+ ["Crown Salon",2,1.35,[1.04,1.02,.99,.97,1.03],"揺れない、うるさくない、疲れない","座席を一段と厚くしたゲーム独自の版。目的地に着いても、降りたくなくなる。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"mesh",col:[.96,.96,.97],K:1.04}]]],
+["NSX-R",1,[["NSX Street",0,.78,[.94,.98,.94,.98,.95],"毎日乗れるミッドシップ","NSX-Rから競技の厳しさを取り除いたゲーム独自の版。視界が広く、買い物にも使える。",[0,0,0,0,0,0,0,0,0,3,0,0,0],{style:"multi",col:[.8,.8,.82],K:1.04}],
+ ["NSX Touring",2,1.05,[.96,.99,.95,.97,.97],"アルミの軽さを、革で包んだ旅の友","静かさと座り心地を足したゲーム独自の版。遠くへ行くほど、良さが分かる。",[0,0,0,0,0,0,0,0,0,3,0,0,1],{style:"mesh",col:[.95,.95,.96],K:1.1}]]],
+["Ford Truck",0,[["Ford Truck Hot Rod",1,1.6,[1.5,1.24,1.2,1.1,1.25],"荷台は飾り。火を噴く鼻先が本体","むき出しの過給器を載せたゲーム独自の版。畑仕事から足を洗った、遅咲きの速い車。",[0,0,0,0,0,0,0,0,6,0,0,3,0],{style:"star",col:[.6,.61,.63],K:1.02}],
+ ["Ford Truck Deluxe",2,1.35,[1.06,1.04,1.02,1,1.06],"磨き上げた、日曜日のトラック","木目と革で仕立て直したゲーム独自の版。積むのは荷物ではなく、家族とお弁当。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"retro",col:[.97,.97,.98],K:1}]]],
+["KUROSE 1600",0,[["KUROSE 1600 Rally",1,1.45,[1.17,1.06,1.12,1.01,1.12],"砂ぼこりの中で鍛えた、川の黒い弾丸","林道の競技に出るための版。幅を広げたフェンダーは、工場の職人が手で叩いて作った。",[0,0,0,0,0,0,0,0,2,2,2,3,0],{style:"star",col:[.9,.9,.9],K:.92}],
+ ["KUROSE 1600 GL",2,1.28,[.98,1,.99,.96,1.04],"小さな工場の、精いっぱいの贅沢","本物の木とメッキを使った豪華版。町内の結婚式では、決まってこの車が先頭を走った。",[0,0,0,0,0,0,0,0,0,0,0,0,1],{style:"retro",col:[.96,.96,.97],K:.94}]]]];
+{const roof=CARS.length;for(const[bn,br,L]of OLDG){const i=CARS.findIndex(c=>c.name===bn),b=CARS[i],fam={"Schafter V12":"Schafter","NSX-R":"NSX","Crown Deluxe":"Crown"}[bn]||bn;b.fam=fam;b.role=br;
+  L.forEach(([n,r,pm,m,no,tx,pk,wh],q)=>{CARS.push({name:n,src:i,fam,role:r,pm,no,tx,pk,wh,acc:+(b.acc*m[0]).toFixed(3),top:+(b.top*m[1]).toFixed(3),grip:+(b.grip*m[2]).toFixed(3),turn:+(b.turn*m[3]).toFixed(3),brake:+(b.brake*m[4]).toFixed(3),d:b.d});
+    const c0=CKTH[bn];CKTH[n]=Object.assign(TRIMIN[r](c0,LEA[(i+q)%4]),c0.pods===undefined?{pods:undefined}:{});if(r===2&&c0.truck)CKTH[n].trim=c0.trim;if(CABIN[bn])CABIN[n]=CABIN[bn];if(MK.car[bn])MK.car[n]=MK.car[bn];});}}
+const srcOf=t=>CARS[t].src??t,nmB=t=>CARS[srcOf(t)].name;
 function newWheel(w){
   const K=w.K||1,m=[],metal=w.col?w.col:w.style==="star"?[.74,.75,.77]:w.style==="twin"?[.62,.64,.68]:[.68,.69,.71],dark=metal.map(v=>v*.55);
   for(const[zc,r,xi,xo]of[w.f,w.r])for(const s of[-1,1]){
@@ -4010,7 +4054,39 @@ function newWheel(w){
 // 車輪データに混ざっていた車内の部品は、回らない車体側へ移す
 const bodyRaw=t=>{const c=CARS[t],w=NEWW[c.name],p=new Int16Array(bytes(c.d[0][0]).buffer),l=bytes(c.d[0][1]);if(!w)return[p,l];
   const q=new Int16Array(bytes(c.d[1][0]).buffer),k=bytes(c.d[1][1]),P=[...p],L=[...l];for(let i=0;i<k.length;i++){let out=false;for(let j=0;j<3;j++){const x=Math.abs(q[i*9+j*3])/1000,y=q[i*9+j*3+1]/1000,z=q[i*9+j*3+2]/1000,g=z>0?w.f:w.r;if(Math.hypot(y-g[1],z-g[0])>g[1]*1.05||x<g[2]-.09)out=true;}if(out){for(let j=0;j<9;j++)P.push(q[i*9+j]);L.push(k[i]);}}return[Int16Array.from(P),Uint8Array.from(L)];};
-const bodyData=[],bodyOf=t=>bodyData[t]||(bodyData[t]=CARS[t].gen?cgBuild(CARS[t].gen):bodyRaw(t));
+// ---------- AE86：元のモデルの色分けのずれを直し、窓・灯火・ドアの線を入れる（形は元のまま） ----------
+function aeFix([p0,l0]){
+  const l=Uint8Array.from(l0),P=[],M=[],n=l.length,V=i=>[0,1,2].map(j=>[p0[i*9+j*3]/1000,p0[i*9+j*3+1]/1000,p0[i*9+j*3+2]/1000]);
+  for(let i=0;i<n;i++){const[a,b,c]=V(i),u=b.map((v,k)=>v-a[k]),w=c.map((v,k)=>v-a[k]),N=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],L=Math.hypot(...N)||1,ny=N[1]/L,nz=N[2]/L,x=Math.abs(a[0]+b[0]+c[0])/3,y=(a[1]+b[1]+c[1])/3,z=(a[2]+b[2]+c[2])/3,xm=Math.max(...[a,b,c].map(q=>Math.abs(q[0]))),y0=Math.min(a[1],b[1],c[1]),y1=Math.max(a[1],b[1],c[1]);
+    if(xm<.215&&xm>.15&&y0>.2&&y1<.46&&z>2)l[i]=nz>.5?7:2;                      // 前のナンバー
+    else if(xm<.215&&xm>.15&&y0>.6&&y1<.9&&z<-2)l[i]=nz<-.5?7:2;                // 後ろのナンバー
+    else if(x>.38&&x<.6&&y0>.28&&y1<.42&&z>2.1)l[i]=nz>.5?4:2;                   // 補助灯
+    else if(z>2.03&&y>.625&&y<.73&&nz>.5)l[i]=2;                                // 灯火の帯の下地
+    else if(z>2.05&&ny>.8&&y>.6&&y<.66)l[i]=2;else if(z>2.1&&y>.44&&y<.63&&nz>.5)l[i]=0;
+    else if(z<-2.03&&y>.625&&y<.83&&nz<-.5)l[i]=2;else if(z<-2.03&&y>.56&&y<.64)l[i]=2;else if(l[i]===5)l[i]=0;
+    else if(l[i]===4)l[i]=0;else if(l[i]===1&&y>.95)l[i]=2;}
+  const T=(a,b,c,m)=>{for(const q of[a,b,c])P.push(Math.round(q[0]*1000),Math.round(q[1]*1000),Math.round(q[2]*1000));M.push(m);},
+    face=(Q,o,m,both)=>{const u=Q[1].map((v,k)=>v-Q[0][k]),w=Q[2].map((v,k)=>v-Q[0][k]),N=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];if(N[0]*o[0]+N[1]*o[1]+N[2]*o[2]<0)Q=Q.slice().reverse();for(let j=1;j<Q.length-1;j++)T(Q[0],Q[j],Q[j+1],m);if(both){const R=Q.map(v=>[-v[0],v[1],v[2]]).reverse();for(let j=1;j<R.length-1;j++)T(R[0],R[j],R[j+1],m);}},
+    mix=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t),add=(a,o,d)=>a.map((v,k)=>v+o[k]*d);
+  // 前と後ろのガラス：[屋根側の中央寄り, 屋根側の端, 下の中央寄り, 下の端], 外向き
+  for(const[a,b,c,d,o]of[[[.2,1.37,.15],[.61,1.34,.12],[.26,1.03,.74],[.78,1.03,.63],[0,.87,.49]],[[.2,1.38,-1],[.59,1.37,-.97],[.26,1.03,-1.84],[.75,1.03,-1.78],[0,.92,-.38]]])
+    for(const[e,v0,v1,h,m]of[[.93,.03,.985,.006,2],[.88,.075,.945,.011,1]]){const at=(u,v)=>add(mix(mix(a,b,u),mix(c,d,u),v),o,h),I=[at(0,v0),at(0,v1)],E=[at(e,v0),at(e,v1)],mr=q=>[-q[0],q[1],q[2]];face([I[0],E[0],E[1],I[1]],o,m,1);face([mr(I[0]),I[0],I[1],mr(I[1])],o,m);}
+  // 横のガラス
+  const X=y=>.78-.17*(y-1.03)/.35,so=[.9,.43,0],grow=(Q,g)=>{const c=Q.reduce((s,q)=>[s[0]+q[0]/Q.length,s[1]+q[1]/Q.length],[0,0]);return Q.map(q=>{const z=q[0]-c[0],y=q[1]-c[1];return[q[0]+Math.sign(z)*g,q[1]+Math.sign(y)*g];});};
+  for(const Q of[[[.47,1.06],[.07,1.305],[-.15,1.342],[-.40,1.345],[-.43,1.06]],[[-.52,1.06],[-.505,1.345],[-.72,1.335],[-1.21,1.062]]])for(const[g,h,m]of[[.02,.006,2],[0,.011,1]])face(grow(Q,g).map(([z,y])=>add([X(y),y,z],so,h)),so,m,1);
+  // 灯火
+  const fr=(x,y,z0)=>[x,y,z0+(.72-y)*.33-(Math.max(0,x-.3))*.05],rect=(f,x0,x1,y0,y1,h,o,m)=>face([[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>add(f(x,y),o,h)),o,m,1);
+  const F=(x,y)=>fr(x,y,2.08),fo=[0,.3,.95],B=(x,y)=>[x,y,-2.08-(.82-y)*.15+Math.max(0,x-.3)*.08],bo=[0,.2,-.98];
+  rect(F,.43,.655,.642,.708,.012,fo,4);rect(F,.665,.755,.642,.708,.012,fo,6);
+  rect(B,.40,.60,.645,.80,.012,bo,5);rect(B,.61,.69,.645,.80,.012,bo,6);rect(B,.70,.785,.645,.80,.012,bo,5);rect(B,.29,.385,.645,.69,.012,bo,7);
+  // ドアの線と取っ手、前後のバンパーの黒い線
+  const I=[];for(let i=0;i<n;i++){const v=V(i);if(Math.max(...v.map(q=>q[0]))>.6&&Math.min(...v.map(q=>q[1]))<1.05)I.push(i);}const sx=(y,z)=>{const h=gxCast(p0,I,0,y,z,1);return h?h[0]:0;};
+  const line=(z0,z1,ys,w)=>{for(let j=0;j<ys.length-1;j++){const q=[[ys[j],z0+(z1-z0)*j/(ys.length-1)],[ys[j+1],z0+(z1-z0)*(j+1)/(ys.length-1)]].map(([y,z])=>[[y,z-w],[y,z+w]].map(([y,z])=>[sx(y,z)+.005,y,z]));if(q.flat().some(v=>v[0]<.6))continue;face([q[0][0],q[0][1],q[1][1],q[1][0]],[1,0,0],2,1);}};
+  const ys=[];for(let y=.97;y>.36;y-=.04)ys.push(y);line(.53,.50,ys,.004);line(-.48,-.50,ys,.004);
+  {const y=.865,z=-.37,x=sx(y,z)+.004,q=[[y-.016,z-.07],[y-.016,z+.07],[y+.016,z+.07],[y+.016,z-.07]];face(q.map(([a,b])=>[x+.012,a,b]),[1,0,0],2,1);face([[x+.012,y+.016,z+.07],[x+.012,y+.016,z-.07],[x-.03,y+.016,z-.07],[x-.03,y+.016,z+.07]],[0,1,0],2,1);}
+  const A=new Int16Array(p0.length+P.length);A.set(p0);A.set(P,p0.length);const C=new Uint8Array(n+M.length);C.set(l);C.set(M,n);return[A,C];
+}
+const bodyData=[],bodyOf=t=>bodyData[t]||(bodyData[t]=CARS[t].gen?cgBuild(CARS[t].gen):CARS[t].src!==undefined?gxBodyOf(CARS[t].src,CARS[t].pk):CARS[t].name==="AE86"?aeFix(bodyRaw(t)):bodyRaw(t));
 // ---------- テールランプとブレーキランプ ----------
 const PANEL={Stallion:[[.40,.80,.60,.72]],"Ford Truck":[[.56,.68,.68,.9]]}; // 赤い部品が無い車は、車体の後ろ面に沿わせて作る
 const lampCache=[];
@@ -4018,7 +4094,7 @@ function lampOf(t){
   if(lampCache[t])return lampCache[t];
   let zL=-1.6;const[p,l]=bodyOf(t),tri=[],add=(a,b,c)=>tri.push([a,b,c]);
   for(let i=0;i<l.length;i++){const v=[0,1,2].map(j=>[p[i*9+j*3]/1000,p[i*9+j*3+1]/1000,p[i*9+j*3+2]/1000]);if(CARS[t].gen)zL=CARS[t].gen.zr+.75;if(l[i]===5&&(v[0][2]+v[1][2]+v[2][2])/3<zL)add(...v);}
-  const pn=PANEL[CARS[t].name];if(pn){tri.length=0;const rz=(x,y)=>{let z=0;for(let i=0;i<l.length;i++){const a=i*9,x0=p[a]/1000-x,y0=p[a+1]/1000-y,x1=p[a+3]/1000-x,y1=p[a+4]/1000-y,x2=p[a+6]/1000-x,y2=p[a+7]/1000-y,A=x0*y1-x1*y0,B=x1*y2-x2*y1,C_=x2*y0-x0*y2;if((A>=0&&B>=0&&C_>=0)||(A<=0&&B<=0&&C_<=0)){const s=A+B+C_;if(Math.abs(s)>1e-7)z=Math.min(z,(B*p[a+2]+C_*p[a+5]+A*p[a+8])/1000/s);}}return z||-2.2;};
+  const pn=PANEL[nmB(t)];if(pn){tri.length=0;const rz=(x,y)=>{let z=0;for(let i=0;i<l.length;i++){const a=i*9,x0=p[a]/1000-x,y0=p[a+1]/1000-y,x1=p[a+3]/1000-x,y1=p[a+4]/1000-y,x2=p[a+6]/1000-x,y2=p[a+7]/1000-y,A=x0*y1-x1*y0,B=x1*y2-x2*y1,C_=x2*y0-x0*y2;if((A>=0&&B>=0&&C_>=0)||(A<=0&&B<=0&&C_<=0)){const s=A+B+C_;if(Math.abs(s)>1e-7)z=Math.min(z,(B*p[a+2]+C_*p[a+5]+A*p[a+8])/1000/s);}}return z||-2.2;};
     for(const[x0,x1,y0,y1]of pn)for(const s of[-1,1])for(let k=0;k<4;k++){const a=x0+(x1-x0)*k/4+.008,b=x0+(x1-x0)*(k+1)/4-.008,z=Math.min(rz(s*a,y0),rz(s*b,y0),rz(s*a,y1),rz(s*b,y1))-.012,V=[[s*a,y0,z],[s*b,y0,z],[s*b,y1,z],[s*a,y1,z]];add(V[0],V[1],V[2]);add(V[0],V[2],V[3]);}}
   const mk=(c,e)=>{const m=[];for(const q of tri){const f=.8+.2*Math.abs(Math.sin(q[0][0]*31+q[0][1]*47));for(const v of q)m.push(...v,2+c[0]*f,2+c[1],2+c[2]);}return m.length?mesh(m):null;};
   const pt=[-1,1].map(s=>{let A=0,x=0,y=0,z=0;for(const q of tri){const cx=(q[0][0]+q[1][0]+q[2][0])/3;if(cx*s<.12)continue;const a=Math.abs((q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[2][0]-q[0][0])*(q[1][1]-q[0][1]))+1e-5;A+=a;x+=a*cx;y+=a*(q[0][1]+q[1][1]+q[2][1])/3;z=Math.min(z,q[0][2],q[1][2],q[2][2]);}return A?[x/A,y/A,z-.06]:null;}).filter(Boolean);
@@ -4031,7 +4107,7 @@ function lampGlow(mat,scale,eye,list,tailAll){ // 光のにじみ
   if(lo.length)glowPts(lo,mat,scale*.26,[.5,.03,.02]);if(hi.length)glowPts(hi,mat,scale*.5,[.85,.08,.045]);
 }
 const tun_=c=>{if(OW)return OW.tun(c);const i=mod(Math.floor(c.idx));return tunnels.some(([a,b])=>i>=a&&i<b)||(FN?FN.ug[i]:H[i]<-1);};
-var cache={};const meshOf=(t,i,k)=>!gxPlain(k)?gxMesh(t,i,k):cache[t+"/"+i]||(cache[t+"/"+i]=Object.assign(modelRaw(...bodyOf(t),colors[i],"b"+t),{pf:finOf(i)})),wheelMesh=(()=>{const mk=c=>NEWW[c.name]?newWheel(NEWW[c.name]):Object.assign(model(c.d[1]),{geo:wheelGeo(c.d[1][0])}),A=[];CARS.forEach((c,i)=>{let m;Object.defineProperty(A,i,{get:()=>m||(m=mk(c)),enumerable:true});});return A;})();
+var cache={};const meshOf=(t,i,k)=>!gxPlain(k)?gxMesh(t,i,k):cache[t+"/"+i]||(cache[t+"/"+i]=Object.assign(modelRaw(...bodyOf(t),colors[i],"b"+t),{pf:finOf(i)})),wheelMesh=(()=>{const mk=c=>c.src!==undefined?srcWheel(c):NEWW[c.name]?newWheel(NEWW[c.name]):Object.assign(model(c.d[1]),{geo:wheelGeo(c.d[1][0])}),A=[];CARS.forEach((c,i)=>{let m;Object.defineProperty(A,i,{get:()=>{if(!m){m=mk(c);if(c.name==="AE86")m=gxWM(i,...gxWD(i),{style:"retro",col:[.8,.8,.82],K:.96});}return m;},enumerable:true});});return A;})();
 let smoke=[],field=12,cpu=true,cars,time=0,state="menu",count=0,clock=0,players=1,best=0;
 const sel=[{car:0,color:0,fin:0,dev:"auto"},{car:3,color:1,fin:0,dev:"auto"},{car:2,color:2,fin:0,dev:"auto"},{car:4,color:3,fin:0,dev:"auto"}];
 const myCol=["#ff4d6d","#35d0ff","#c8ff3d","#b48cff"],hex3=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
@@ -4275,7 +4351,7 @@ const drawn=()=>ghostCar&&gp&&gp.ta&&state!=="intro"&&Math.hypot(ghostCar.x-cars
 const coursePage=head=>`${head(CUPS[cup][0]+"カップ")}<div class="crs2"><div class="crs">${CUPS[cup][1].map((c,n)=>{const r=mode==="ta"?taGet(c)[0]:null;return act(`${outline(c)}<span><small>${COURSES[c].fin||COURSES[c].last?"FINAL":n+1}</small><b>${COURSES[c].name}</b>${mode==="ta"?`<em>${r?`ベスト ${fmt(r.t)}　${CARS[r.car].name}`:"記録なし"}</em>`:""}</span>`,()=>startCourse(c),"crb",`data-crs="${c}" ${course===c?"data-first":""}`);}).join("")}</div>${pvBox()}</div>`;
 // ---------- LAN対戦 ----------
 // 端末どうしをWebRTCで直接つなぐ。相手を見つけるときだけ、部屋番号の受付サーバーか手渡しのコードを使う
-const NVER=6,NMAX=8;
+const NVER=7,NMAX=8;
 const NET={on:false,host:false,id:0,peers:new Map(),list:[],room:"",S:null,goAt:0,off:0,rtt:1e9,msg:"",busy:"",cfg:"",seen:new Set(),acc:0,acc2:0,sig:"wss://0.peerjs.com/peerjs",mqu:"wss://broker.emqx.io:8084/mqtt",mic:null,diag:"",fail:false};
 let myName="";try{myName=(localStorage.getItem("touge-name")||"").slice(0,10);}catch(e){}if(!myName)myName="ドライバー"+(Math.random()*90+10|0);
 let joinCode="",wake=null;
@@ -4611,7 +4687,7 @@ if(typeof document!=="undefined"&&document.addEventListener){
 }
 // ---------- メニュー ----------
 const SPEC=[[3,5,5,"最速で制動も強い"],[2,4,4,"直線は速いが曲がりは穏やか"],[4,4,2,"滑りやすくドリフト向き"],[0,3,4,"扱いやすい標準車"],[1,3,5,"よく曲がる"],[5,5,4,"伸びる加速の大型クーペ"],[6,4,5,"軽快に向きを変える"],[7,1,2,"背が高くゆったりした軽"],[8,2,2,"軽くて振り回せる"],[9,3,4,"素直でバランス型"],[10,4,5,"鋭い旋回のオープン"],[11,5,5,"速さと安定感の四駆クーペ"],[12,3,3,"どっしり穏やかな高級セダン"],[13,5,5,"旋回と制動が最強の軽量ミッドシップ"],[14,1,1,"重くて遅い旧型トラック"],[15,3,3,"軽くてよく滑る、峠向きの架空の旧車"]];
-NEWC.forEach(c=>SPEC.push([CARS.findIndex(q=>q.name===c.n),3,3,c.no]));
+NEWC.forEach(c=>SPEC.push([CARS.findIndex(q=>q.name===c.n),3,3,c.no]));CARS.forEach((c,i)=>{if(c.src!==undefined)SPEC.push([i,3,3,c.no]);});
 // ---------- カップ・コース選択の3Dビュー（小さな立体模型） ----------
 const PV={m:new Map(),ids:[],k:0,t:0,cur:-1,a:.6,p:null,on:true};
 const PVZ={city:"city",port:"port",factory:"fac",hall:"fac",old:"old",jtown:"jt",white:"old",village:"old",fair:"fair",rice:"rice",farm:"farm",mikan:"tree",forest:"tree",deep:"deep",castleh:"tree",hills:"tree",sea:"sea",coast:"coast",grass:"grass",pa:"pa"};
@@ -4765,7 +4841,7 @@ function setup(){
   }else if(page==="car"){
     const q=sel[carP],c=CARS[q.car],n=CARS.length;
     const step=d=>()=>{q.car=carNext(q.car,d);savePaint();reset();setup();};
-    h=head(`${players>1?(carP+1)+"Pの":""}車を選ぶ`)+`<div class="car"><div class="stage"><div class="carnav">${act("◀",step(-1),"arrow")}<div><em class="mk">${symMk(q.car)}${mkOf(q.car)}</em><b>${symCar(q.car)}${c.name}</b><small>${SPEC.find(s=>s[0]===q.car)[3]}</small>${own(q.car)&&carTag(q.car)?`<small class="hs">${esc(carTag(q.car))}</small>`:""}</div>${act("▶",step(1),"arrow")}</div></div>
+    h=head(`${players>1?(carP+1)+"Pの":""}車を選ぶ`)+`<div class="car"><div class="stage"><div class="carnav">${act("◀",step(-1),"arrow")}<div><em class="mk">${symMk(q.car)}${mkOf(q.car)}</em><b${c.name.length>11?' class="lnm"':""}>${symCar(q.car)}${c.name}</b><small>${SPEC.find(s=>s[0]===q.car)[3]}</small>${own(q.car)&&carTag(q.car)?`<small class="hs">${esc(carTag(q.car))}</small>`:""}</div>${act("▶",step(1),"arrow")}</div></div>
       <aside>${statBars(gxTuned(q.car))}${paintBox(q)}
       ${mkPick(q.car,j=>{q.car=j;keyArm=-1;savePaint();reset();setup();})}
       ${own(q.car)?`${act("ガレージでカスタム<small>　"+gxYen(gxCr(q.car))+" "+gxUnit(q.car)+"</small>",()=>goGarage("car"),"chip gch")}${act(carP+1<players?"次のプレイヤーへ":"この車で決定",()=>{if(carP+1<players){carP++;goPage("car");}else if(NET.on){netSel();goPage(NET.host?"power":"room");}else goPage("power");},"go","data-first")}`:lockBox(q.car)}</aside></div>`;
@@ -4855,7 +4931,7 @@ const gxCarT=n=>CARS.findIndex(c=>c.name===n);
 // 価格：[当時の新車価格(万円), 年]。消費者物価指数で今の値段に直し、200万円=95 Key で換算する
 const CPIY={1940:null,1969:29,1972:34.5,1973:38.6,1983:80.3,1987:84.4,1988:85,1991:92.6,1992:94.1,1993:95.4,1998:98.3,1999:98,2000:97.3,2002:95.8,2003:95.5,2008:96.8,2013:94.9,2020:100,2021:99.8,2022:102.3,2023:105.6},CPIN=112;
 const PRC={Blista:[150,1988],Yaris:[150,2000],"Schafter V12":[2300,2023],F40:[4650,1987],Stallion:[420,2023],Supra:[474,1993],"RX-7":[444,1991],"N-BOX":[165,2023],AE86:[156,1983],GR86:[335,2021],S2000:[338,1999],"Skyline GT-R":[560,1999],"Crown Deluxe":[300,1987],"NSX-R":[1196,2002],"Ford Truck":[240,2023],"KUROSE 1600":[81,1972]};
-const carMan=t=>{const c=CARS[t],n=NEWC.find(q=>q.n===c.name);if(n)return n.pr;const[p,y]=PRC[c.name];return Math.round(p*CPIN/CPIY[y]);},carKey=t=>Math.max(5,Math.round(carMan(t)/200*95/5)*5);
+const carMan=t=>{const c=CARS[t],n=NEWC.find(q=>q.n===c.name);if(n)return n.pr;if(c.src!==undefined)return Math.round(carMan(c.src)*c.pm);const[p,y]=PRC[c.name];return Math.round(p*CPIN/CPIY[y]);},carKey=t=>Math.max(5,Math.round(carMan(t)/200*95/5)*5);
 const KEY12=[25,20,16,13,10,8,6,5,4,3,2,1],KEY24=[25,23,21,19,17,15,14,13,12,11,10,9,8,7,6,5,5,4,4,3,3,2,2,1],TRK=15,STARTER="Blista";
 const keyPrize=(rank,n)=>n<2?3:(n>12?KEY24:KEY12)[rank-1]||1;
 const keyBal=()=>{let s=0;for(const d in GD.k)s+=GD.k[d];for(const i in GD.x)s-=GD.x[i];return Math.max(0,s);};
@@ -4874,7 +4950,7 @@ const mkFams=m=>{const S=new Map();for(const t of mkCars(m)){const f=famOf(t);S.
 // メーカー → 車種 → グレード
 const mkPick=(t,set)=>{const m=mkOf(t),F=mkFams(m),f0=famOf(t),G=F.get(f0),first=L=>L.find(own)??L.find(j=>CARS[j].role===0)??L[0];
   return`<div class="mks">${MKORD.map(k=>{const L=mkCars(k),n=L.filter(own).length;return act(`${k}<small>${n}/${L.length}</small>`,()=>set(k===m?t:first(L)),"chip",`aria-pressed="${k===m}"`);}).join("")}</div>
-  <div class="chips">${[...F].map(([f,L])=>act(L.some(own)?f:`${f}<small>${Math.min(...L.map(carKey))} Key${L.length>1?"〜":""}</small>`,()=>set(f===f0?t:first(L)),L.some(own)?"chip":"chip lk",`aria-pressed="${f===f0}"`)).join("")}</div>${G.length>1?`<div class="grd">${G.slice().sort((a,b)=>"0213".indexOf(CARS[a].role)-"0213".indexOf(CARS[b].role)).map(j=>act(`<b>${ROLES[CARS[j].role]}</b><small>${CARS[j].name}</small><em>${own(j)?"入手済み":carKey(j)+" Key"}</em>`,()=>set(j),own(j)?"chip":"chip lk",`aria-pressed="${j===t}"`)).join("")}</div>`:""}`;};
+  <div class="chips fam">${[...F].map(([f,L])=>act(L.some(own)?f:`${f}<small>${Math.min(...L.map(carKey))} Key${L.length>1?"〜":""}</small>`,()=>set(f===f0?t:first(L)),L.some(own)?"chip":"chip lk",`aria-pressed="${f===f0}"`)).join("")}</div>${G.length>1?`<div class="grd">${G.slice().sort((a,b)=>CARS[a].role-CARS[b].role).map(j=>act(`<b>${ROLES[CARS[j].role]}</b><small>${CARS[j].name}</small><em>${own(j)?"入手済み":carKey(j)+" Key"}</em>`,()=>set(j),own(j)?"chip":"chip lk",`aria-pressed="${j===t}"`)).join("")}</div>`:""}`;};
 // [諸元, 紹介]
 const INFO={
 Yaris:["1.0〜1.5L 直列4気筒・FF","1999年に登場した小型ハッチ。日本では初代「ヴィッツ」として売られた。小さな外見に広い室内を組み合わせ、2000年の欧州カー・オブ・ザ・イヤーに選ばれた。"],
@@ -4910,9 +4986,9 @@ Wisp:["1.6L 直列4気筒・MR","1972年登場。英国の町工場ALDERTONが�
 Blista:["直列4気筒・FF","DINKAの小型ハッチ。1980年代の雰囲気を残す軽い車体で、街でも峠でも気軽に振り回せる。"],
 "Schafter V12":["V型12気筒ツインターボ・FR","BENEFACTORの高級セダンに、V12を押し込んだ特別版。見た目は重役の車、中身はスーパーカー。"],
 Stallion:["V型8気筒・FR","CLASSIQUEの60年代風マッスルカー。力はあるが、曲がるのは苦手。煙を上げて走る姿がよく似合う。"]};
-for(const[,,,L]of TRIMS)for(const[n,,,,,e,x]of L)INFO[n]=[e,x];
+for(const[,,,L]of TRIMS)for(const[n,,,,,e,x]of L)INFO[n]=[e,x];for(const c of CARS)if(c.src!==undefined)INFO[c.name]=[c.name==="Schafter"?"V型6気筒ターボ・FR":INFO[CARS[c.src].name][0].replace(/・[\d〜]+ps$/,""),c.tx];
 const isReal=t=>["TOYOTA","HONDA","NISSAN","MAZDA","FERRARI","FORD"].includes(mkOf(t));
-const infoBox=t=>{const q=INFO[CARS[t].name],c=CARS[t];return q?`<div class="info"><p class="sp">${q[0]}</p><p>${SPEC.find(s=>s[0]===t)[3]}。ゲーム内の最高速は約${Math.round(c.top*KMH)}km/h。</p><p>${q[1]}</p><small>${isReal(t)?"諸元はもとになった車の代表的な値":"架空の車です"}　新車価格の目安 約${gxYen(carMan(t))}万円</small></div>`:"";};
+const infoBox=t=>{const q=INFO[CARS[t].name],c=CARS[t];return q?`<div class="info"><p class="sp">${q[0]}</p><p>${SPEC.find(s=>s[0]===t)[3]}。ゲーム内の最高速は約${Math.round(c.top*KMH)}km/h。</p><p>${q[1]}</p><small>${isReal(t)?c.src!==undefined?"このゲームだけのグレードです":"諸元はもとになった車の代表的な値":"架空の車です"}　新車価格の目安 約${gxYen(carMan(t))}万円</small></div>`:"";};
 // ---------- 運転席を、ロード画面の間に用意しておく ----------
 function warmRace(){
   if(!cars||!cars.length)return;{const u=new Set(cars.map(c=>c.type)),L=Object.keys(cache).filter(k=>/^\d+\//.test(k)&&!u.has(parseInt(k)));if(L.length>30)for(const k of L){gl.deleteBuffer(cache[k].b);delete cache[k];}}const n=Math.min(players,cars.length),keep=[state,fpView.slice(),intro];
@@ -5047,7 +5123,7 @@ function gxNoWing(t){ // 純正の大きなウイング（車体とつながっ�
   const P=[],L=[];for(let i=0;i<n;i++)if(bad[f(i)]){for(let j=0;j<9;j++)P.push(p[i*9+j]);L.push(l[i]);}
   return gxNW[t]=[Int16Array.from(P),Uint8Array.from(L)];
 }
-function gxBodyOf(t,k){
+function gxBodyOf(t,k){if(CARS[t].src!==undefined)return gxBodyOf(CARS[t].src,CARS[t].pk.map((v,i)=>k[i]||v));
   const key=t+":"+gxBK(k);if(gxKB[key])return gxKB[key];
   const nm=CARS[t].name,[p,l]=k[0]>1&&GXW[nm]?gxNoWing(t):bodyOf(t),P=[],L=[],g=wheelMesh[t].geo;
   const tri=(a,b,c,m)=>{for(const q of[a,b,c])P.push(Math.round(q[0]*1000),Math.round(q[1]*1000),Math.round(q[2]*1000));L.push(m);},qd=(a,b,c,d,m)=>{tri(a,b,c,m);tri(a,c,d,m);};
@@ -5090,13 +5166,13 @@ function gxBodyOf(t,k){
       if(k[8]===2){for(const s of[-1,1])for(let i=0;i<5;i++){const z=zm+(.17-i*.085)*q,a=.13,b=.13+.22*q,ya=hy(a,z),yb=hy(b,z),yc=hy(a,z-.05),yd=hy(b,z-.05);if([ya,yb,yc,yd].some(v=>v===null))continue;qd([s*a,ya+.008,z+.012],[s*b,yb+.008,z+.012],[s*b,yd+.008,z-.052],[s*a,yc+.008,z-.052],2);loft([a,b].map((x,n)=>{const u=n?yb:ya,v=n?yd:yc;return[[s*x,u+.006,z+.016],[s*x,u+.03,z-.018],[s*x,u+.026,z-.022],[s*x,u+.004,z+.008]];}),0);}}
       if(k[8]===3){const w=.235*q,S=[],ht=.1*q;for(let i=0;i<=9;i++){const u=i/9,z=zm+(.24-u*.56)*q,h=ht*(1-u**2.1),g_=w*(1+.06*u);S.push([[-1,-.02],[-.95,h*.72],[-.7,h],[0,h*1.05],[.7,h],[.95,h*.72],[1,-.02]].map(([a,b])=>[a*g_,(hy(a*g_,z)??y0)+b,z-(b>0&&i===0?.03*b/ht:0)]));}loft(S,0,0);const A=S[0],c=[0,y0+ht*.4,A[0][2]],B=A.map(v=>[v[0]*.86,c[1]+(v[1]-c[1])*.74,v[2]+.002]);for(let i=0;i<6;i++){qd(A[i],A[i+1],B[i+1],B[i],0);tri([0,c[1],c[2]-.02],B[i],B[i+1],2);}}
       if(k[8]===4){patch(z0-.03,z1+.02,v=>W(v)*.66,0,(u,v)=>.062*q*Math.max(0,Math.cos(u*1.5708))**1.3*sm(Math.min(1,v*2.6))*sm(Math.min(1,(1-v)*3.4)),16,20,.16);for(const s of[-1,1]){const z=z1+.17*q,a=.07,b=.07+.15*q,h=x=>(hy(x,z)??y0)+.062*q*Math.cos(x/(W(.85)*.66)*1.5708)+.014;qd([s*a,h(a),z+.022],[s*b,h(b),z+.022],[s*b,h(b),z-.022],[s*a,h(a),z-.022],2);}}
-      if(k[8]===5){const w=.15*q+.02,L_=.19*q+.02,b=y0-.02; // むき出しの過給器
+      if(k[8]>=5){const w=.15*q+.02,L_=.19*q+.02,b=y0-.02; // むき出しの過給器
         bx(-w*1.12,w*1.12,b,y0+.035,zm-L_*1.1,zm+L_*1.1,2);const S=[zm-L_,zm+L_].map(z=>[[-w,.03],[-w*1.04,.09],[-w*.72,.15],[w*.72,.15],[w*1.04,.09],[w,.03]].map(([x,y])=>[x,y0+y,z]));loft(S,3);
         for(let i=0;i<7;i++){const z=zm-L_*.84+i*L_*.28;loft([z-.007,z+.007].map(Z=>[[-w*1.02,.05],[-w*1.09,.095],[-w*.74,.162],[w*.74,.162],[w*1.09,.095],[w*1.02,.05]].map(([x,y])=>[x,y0+y,Z])),2);}
         const cy=(cx,cY,r,za,zb,m)=>loft([za,zb].map(z=>Array.from({length:14},(_,i)=>[cx+Math.cos(i*.4488)*r,cY+Math.sin(i*.4488)*r,z])),m);cy(0,y0+.088,.062*q+.008,zm+L_,zm+L_+.035,3);cy(0,y0+.088,.045*q,zm+L_+.035,zm+L_+.042,2);cy(w*.62,y0+.02,.04*q,zm+L_,zm+L_+.035,3);loft([zm+L_+.008,zm+L_+.028].map(z=>[[-.066*q,y0+.085,z],[-.03,y0+.0,z],[w*.9,y0+.0,z],[w*.9,y0+.03,z],[.05*q,y0+.145*q,z],[-.02,y0+.152*q,z]]),2);
         loft([[zm-L_*.72,.155,.20],[zm+L_*.35,.155,.225],[zm+L_*.72,.155,.235]].map(([z,a,c])=>[[-w*.68,y0+a,z],[-w*.74,y0+c-.02,z],[-w*.6,y0+c,z],[w*.6,y0+c,z],[w*.74,y0+c-.02,z],[w*.68,y0+a,z]]),2);for(const x of[-.42,0,.42])cy(x*w,y0+.195,.026*q+.004,zm+L_*.72,zm+L_*.72+.006,3);}}
     if(k[9]){let a=zc,b=zr,rt=0;for(let z=zc;z>zr+.1;z-=.04){const h=tp(.14,z);if(pnt(h))rt=Math.max(rt,h[0]);}const on=z=>{const h=tp(.14,z);return h&&h[0]>rt-.10&&pnt(h);};for(let z=zc+.2;z>zr+.1;z-=.03)if(on(z)){a=z;break;}for(let z=a;z>zr;z-=.03){if(!on(z))break;b=z;}
-      const H=a-b,w=wide((a+b)/2,.10)*.97;if(H>.25){if(k[9]===1)patch(a-.015,b+.015,()=>w,2,()=>0,14,20,.08);
+      const H=a-b,w=wide((a+b)/2,.10)*.97;if(H>.25){if(k[9]===1||k[9]===3)patch(a-.015,b+.015,()=>w,k[9]===3?0:2,()=>0,14,20,.08);
       else{const z=a-.13,q=Math.min(1,H/.8),S=[];for(let i=0;i<=8;i++){const u=i/8,Z=z-u*.42*q,h=.085*(1-u**2),g_=.17*(1+.1*u);S.push([[-1,-.02],[-.94,h*.7],[-.66,h],[0,h*1.04],[.66,h],[.94,h*.7],[1,-.02]].map(([x,y])=>[x*g_,(hy(x*g_,Z)??ym)+y,Z]));}loft(S,0,0);const A=S[0],c=[0,A[3][1]-.045,A[3][2]];const B=A.map(v=>[v[0]*.86,c[1]+(v[1]-c[1])*.72,v[2]+.002]);for(let i=0;i<6;i++){qd(A[i],A[i+1],B[i+1],B[i],0);tri([c[0],c[1],c[2]-.02],B[i],B[i+1],2);}}}}}
   if(k[10]){const I=gxPick(p,(a,b)=>b(0)>.45&&a(1)<1.2),sx=(y,z)=>gxCast(p,I,0,y,z,1),m=k[10]===2?2:0,o=k[10]===2?.045:.036,R=g.rad;
     for(const c of[g.f,g.r]){const ring=[],RR=[],XX=[];for(const ps of[0,1]){if(ps){const md=(A,i,w)=>{const q=[];for(let j=-w;j<=w;j++)if(A[i+j])q.push(A[i+j]);q.sort((a,b)=>a-b);return q.length>1?q[q.length>>1]:0;},av=(A,i)=>{let s=0,n=0;for(let j=-2;j<=2;j++)if(A[i+j]){s+=A[i+j];n++;}return n?s/n:0;};for(const A of[RR,XX]){const B=A.map((_,i)=>md(A,i,3));B.forEach((_,i)=>{A[i]=av(B,i);});}}for(let i=0;i<=24;i++){const a=(-.1+i/24*1.2)*Math.PI,C=Math.cos(a),S=Math.sin(a);let r0=0,X=0;if(ps){r0=RR[i];X=XX[i];if(R+S*r0<.2)r0=0;}else for(let r=R*1.0;r<R*1.5;r+=.012){const h=sx(R+S*r,c+C*r);if(R+S*r<.13)break;if(h&&h[0]>g.x+.015&&l[h[1]]!==1){r0=r;X=h[0];break;}}if(!ps){RR[i]=r0;XX[i]=X;continue;}if(!r0){ring.push(null);continue;}
@@ -5105,6 +5181,11 @@ function gxBodyOf(t,k){
   if(k[11]){const pipe=(x,y,z,r,ax,len,s=1)=>{const n=16,A=(q,d)=>Array.from({length:n},(_,i)=>{const c=Math.cos(i/n*6.2832)*q,e=Math.sin(i/n*6.2832)*q;return ax===2?[x+c,y+e,z-d]:[s*(x+d),y+e,z+c];});loft([A(r,-len),A(r,0),A(r*.86,.002),A(r*.84,-.05)],3,0);const B=A(r*.84,-.05);for(let i=1;i<n-1;i++)tri(B[0],B[i],B[i+1],2);};
     if(k[11]===3){const z=g.r+g.rad+.2,I=gxPick(p,(a,b)=>b(0)>.4&&a(1)<.7),h=gxCast(p,I,0,.3,z,1),x=h?h[0]:.8;for(const s of[-1,1])for(const q of[0,.1])pipe(x+.012,.155,z+q,.036,0,.16,s);}
     else{const I=gxPick(p,(a,b)=>a(2)<zr+.7&&a(1)<.7),rz=(x,y)=>{const h=gxCast(p,I,2,x,y,-1);return h?h[0]:null;},X=k[11]===1?.5:.085;let z=9;for(let y=.24;y<.46;y+=.04){const v=rz(X,y);if(v!==null)z=Math.min(z,v);}if(z>8)z=zr+.05;let yb=.25;for(let y=.1;y<.5;y+=.012){const v=rz(X,y);if(v!==null&&v<z+.12){yb=y;break;}}for(const s of[-1,1])pipe(s*X,Math.max(.17,yb+.012),z-.04,k[11]===1?.062:.055,2,.25);}}
+  if(k[12]){ // 高級版のメッキの飾り
+    const I=gxPick(p,(a,b)=>b(0)>.35&&a(2)<g.f+.3&&b(2)>g.r-.5),sx=(y,z)=>gxCast(p,I,0,y,z,1),run=(z0,z1,f,o)=>{let A=null;const end=(q,s)=>{if(q)for(const d of[-1,1])for(let j=1;j<q.length-1;j++)tri(...[q[0],q[j],q[j+1]].map(v=>[d*v[0],v[1],v[2]]),3);};for(let z=z0;z<=z1;z+=.045){const r=f(z);let B=null;if(r&&(!A||Math.abs(r[0]-A.y)<.019&&Math.abs(r[1]-A.x)<.05)){const[y,x,x2,h]=r;B=[[x-.006,y,z],[x+o,y+.004,z],[x2+o,y+h-.004,z],[x2-.006,y+h,z]];B.y=y;B.x=x;}if(A&&B)for(let j=0;j<3;j++)for(const d of[-1,1])qd(...[A[j],B[j],B[j+1],A[j+1]].map(v=>[d*v[0],v[1],v[2]]),3);if(!A&&B||A&&!B)end(B||A);A=B;}end(A);};
+    run(g.r+g.rad+.1,g.f-g.rad-.1,z=>{const a=sx(.50,z),b=sx(.53,z);return a&&b&&l[a[1]]!==1&&l[b[1]]!==1&&a[0]>.5?[.50,Math.max(a[0],b[0]),Math.max(a[0],b[0]),.03]:null;},.013);
+    const zs=[],ys=[];for(let z=g.r-.35;z<=g.f+.1;z+=.045){let v=null,r=null;for(let y=.58;y<1.5;y+=.009){const q=sx(y,z);if(!q)break;if(l[q[1]]===1){if(v&&q[0]>=.42)r=y;break;}v=q;}zs.push(z);ys.push(r);}const gs=ys.filter(Boolean).sort((a,b)=>a-b),gm=gs[gs.length*.45|0]||0;ys.forEach((y,i)=>{if(y&&Math.abs(y-gm)>.085)ys[i]=null;});
+    run(g.r-.35,g.f+.1,z=>{const i=Math.round((z-zs[0])/.045),q=[];for(let j=-5;j<=5;j++)if(ys[i+j])q.push(ys[i+j]);if(!ys[i]||q.length<6)return null;q.sort((a,b)=>a-b);const m=q[q.length>>1];if(Math.abs(ys[i]-m)>.035)return null;const a=q.filter(y=>Math.abs(y-m)<.03),y=a.reduce((s,v)=>s+v,0)/a.length,A=sx(y-.024,z),B=sx(y+.012,z);return A&&B?[y-.026,Math.max(A[0],B[0]),Math.max(B[0],A[0]-.014),.028]:null;},.008);}
   const A=new Int16Array(p.length+P.length),dy=gxDrop(k)*1000|0;A.set(p);A.set(P,p.length);if(dy)for(let i=1;i<A.length;i+=3)A[i]-=dy;const B=new Uint8Array(l.length+L.length);B.set(l);B.set(L,l.length);
   return gxKB[key]=[A,B];
 }
@@ -5116,8 +5197,10 @@ function gxMesh(t,i,k){const b=t+"k"+gxBK(k),key=b+"/"+i;let m=cache[key];
 // ホイール
 const GXWH=[{style:"star",col:[.28,.29,.31]},{style:"twin",col:[.46,.3,.15]},{style:"multi",col:[.8,.58,.2]},{style:"retro",col:[.9,.9,.9]},{style:"star",col:[.07,.07,.075]},{style:"mesh",col:[.94,.94,.95]},{style:"cap",col:[.8,.8,.82]},{style:"retro",col:[.8,.56,.18]},{style:"star",col:[.55,.03,.03]}],gxWC={};
 function gxWheel(t,k){const n=k?k[5]:0;if(!n)return wheelMesh[t];const key=t+"/"+n;if(gxWC[key])return gxWC[key];
-  let f,r;const w=NEWW[CARS[t].name];if(w){f=w.f;r=w.r;}else{const p=new Int16Array(bytes(CARS[t].d[1][0]).buffer),g=wheelMesh[t].geo,b=s=>{let a=9,c=0;for(let i=0;i<p.length;i+=3)if(p[i+2]/1000>g.zm===s){const x=Math.abs(p[i])/1000;a=Math.min(a,x);c=Math.max(c,x);}return[Math.max(a,c-.235),c];};const a=b(true),c=b(false);f=[g.f,g.yf,...a];r=[g.r,g.yr,...c];}
-  const m=newWheel(Object.assign({f,r},GXWH[n-1]));m.geo.zm=wheelMesh[t].geo.zm;return gxWC[key]=m;}
+  const[f,r]=gxWD(srcOf(t));return gxWC[key]=gxWM(t,f,r,GXWH[n-1]);}
+const gxWM=(t,f,r,wh)=>{const m=newWheel(Object.assign({f,r},wh));m.geo.zm=wheelMesh[srcOf(t)].geo.zm;return m;},srcWheel=c=>gxWM(c.src,...gxWD(c.src),c.wh);
+function gxWD(t){let f,r;const w=NEWW[CARS[t].name];if(w){f=w.f;r=w.r;}else{const p=new Int16Array(bytes(CARS[t].d[1][0]).buffer),g=wheelMesh[t].geo,b=s=>{let a=9,c=0;for(let i=0;i<p.length;i+=3)if(p[i+2]/1000>g.zm===s){const x=Math.abs(p[i])/1000;a=Math.min(a,x);c=Math.max(c,x);}return[Math.max(a,c-.235),c];};const a=b(true),c=b(false);f=[g.f,g.yf,...a];r=[g.r,g.yr,...c];}
+  return[f,r];}
 // 車の下のネオン
 const GXN=[[.06,.22,1],[.5,.08,1],[.05,.9,.25],[1,.06,.05],[.75,.78,.85],[1,.36,.03],[1,.12,.5]];
 let gxNP=null;
@@ -5223,13 +5306,13 @@ function accountPage(head){
 }
 // ========== ガレージ ==========
 const GTAB=[["info","概要"],["perf","性能"],["ext","外装"],["int","内装"],["paint","塗装"]];
-const GXMR=/^(F40|NSX-R|Wisp)/;const gar={tab:"info",slot:{perf:"en",ext:"wg",int:"dc"},tr:null,arm:"",yaw:0,drag:0,from:"top",off:0,fp:null};
+const GXMR=/^(F40|NSX|Wisp)/;const gar={tab:"info",slot:{perf:"en",ext:"wg",int:"dc"},tr:null,arm:"",yaw:0,drag:0,from:"top",off:0,fp:null};
 const gxOn=()=>page==="garage"&&state==="menu",gxCab=()=>gxOn()&&gar.tab==="int",CARP=()=>page==="car"||page==="garage",goGarage=f=>{gar.from=f;gar.tr=null;gar.arm="";gar.yaw=0;goPage("garage");};
 function gxEff(e){const n={acc:"加速",top:"最高速",grip:"グリップ",turn:"旋回",brake:"制動"},a=Object.entries(e).map(([k,v])=>`${n[k]} ${v>=1?"+":"−"}${Math.abs(v*100-100).toFixed(1).replace(/\.0$/,"")}%`);return a.join("　");}
 const paintBox=q=>`<div class="paintbox"><p><b>${q.color>=60?"自由な色":PAINT[q.color][0]}</b><small>${FINISH[q.fin]}</small></p><div class="sws f${q.fin}">${PAINT.map((p,j)=>act("",()=>{q.color=j;savePaint();reset();setup();},"sw",`aria-label="${p[0]}" title="${p[0]}" aria-pressed="${q.color===j}" style="--c:rgb(${p.slice(1).map(v=>v*255|0)})"`)).join("")}${act("",()=>{pickColor(carP);reset();setup();},"sw my",`aria-label="自由な色を選ぶ" title="自由な色を選ぶ" aria-pressed="${q.color>=60}" style="--c:${myCol[carP]}"`)}</div><div class="fins">${FINISH.map((f,j)=>act(f,()=>{q.fin=j;savePaint();reset();setup();},"chip",`aria-pressed="${q.fin===j}"`)).join("")}</div></div>`;
 function garagePage(head){
   const q=sel[carP],t=q.car,n=CARS.length,cr=gxCr(t),step=d=>()=>{q.car=carNext(t,d);savePaint();gar.tr=null;gar.arm="";reset();setup();},eq=gxEq(t);
-  let h=head("ガレージ")+`<div class="car gar"><div class="stage" id="gstage"><div class="carnav">${act("◀",step(-1),"arrow",'aria-label="前の車"')}<div><em class="mk">${symMk(t)}${mkOf(t)}</em><b>${symCar(t)}${CARS[t].name}</b><small>${gxUnit(t)}　<strong>${gxYen(cr)}</strong></small>${own(t)&&hist(t).length?`<small class="hs">前の持ち主　${esc(hist(t).join(" → "))}</small>`:""}</div>${act("▶",step(1),"arrow",'aria-label="次の車"')}</div><div class="rev" id="rev" role="button" aria-label="エンジンを吹かす"><b>${touchUI()?"長押しで吹かす":"G／R2 で吹かす"}</b><i></i></div></div><aside>${own(t)?"":infoBox(t)+lockBox(t)+mkPick(t,j=>{q.car=j;keyArm=-1;savePaint();reset();setup();})+"</aside></div>"}<div class="fins gtab">${GTAB.map(([k,l])=>act(l,()=>{gar.tab=k;gar.tr=null;gar.arm="";gar.yaw=0;setup();},"chip",`aria-pressed="${gar.tab===k}" ${gar.tab===k?"data-first":""}`)).join("")}</div>`;
+  let h=head("ガレージ")+`<div class="car gar"><div class="stage" id="gstage"><div class="carnav">${act("◀",step(-1),"arrow",'aria-label="前の車"')}<div><em class="mk">${symMk(t)}${mkOf(t)}</em><b${CARS[t].name.length>11?' class="lnm"':""}>${symCar(t)}${CARS[t].name}</b><small>${gxUnit(t)}　<strong>${gxYen(cr)}</strong></small>${own(t)&&hist(t).length?`<small class="hs">前の持ち主　${esc(hist(t).join(" → "))}</small>`:""}</div>${act("▶",step(1),"arrow",'aria-label="次の車"')}</div><div class="rev" id="rev" role="button" aria-label="エンジンを吹かす"><b>${touchUI()?"長押しで吹かす":"G／R2 で吹かす"}</b><i></i></div></div><aside>${own(t)?"":infoBox(t)+lockBox(t)+mkPick(t,j=>{q.car=j;keyArm=-1;savePaint();reset();setup();})+"</aside></div>"}<div class="fins gtab">${GTAB.map(([k,l])=>act(l,()=>{gar.tab=k;gar.tr=null;gar.arm="";gar.yaw=0;setup();},"chip",`aria-pressed="${gar.tab===k}" ${gar.tab===k?"data-first":""}`)).join("")}</div>`;
   if(!own(t))return h.slice(0,h.indexOf('<div class="fins gtab">'));
   if(gar.tab==="info")return h+infoBox(t)+mkPick(t,j=>{q.car=j;savePaint();gar.tr=null;reset();setup();})+statBars(gxTuned(t))+"</aside></div>";
   if(gar.tab==="paint")return h+paintBox(q)+`</aside></div>`;
@@ -5494,6 +5577,7 @@ const SND=[
  {f:38,r:205,o:"s1 .52,q.5 .34,s2.01 .22,q1.5 .12",p:4,d:.34,lp:340,hp:2500,q:5}      // KUROSE 1600 キャブの直4
 ].map(c=>Object.assign(c,{o:c.o.split(",").map(x=>{const[a,g]=x.split(" ");return[W_[a[0]],+a.slice(1),+g];})}));
 for(const c of NEWC)SND.push(Object.assign({},c.snd,{o:c.snd.o.split(",").map(x=>{const[a,g]=x.split(" ");return[W_[a[0]],+a.slice(1),+g];})}));
+CARS.forEach((c,i)=>{if(c.src===undefined)return;const S=SND[c.src],r=c.role;SND[i]=Object.assign({},S,r===0?{d:S.d*.75,hp:S.hp*.85}:r===1?{d:S.d*1.2+.03,hp:S.hp*1.15,f:S.f*1.02}:{d:S.d*.55,lp:S.lp*.85,hp:S.hp*.8},c.pk[8]>=5?{sc:2}:{});});
 let engType=-1,turbo=null,boost=0,lastGas=0;
 function turboInit(){
   const o=au.createOscillator(),g=au.createGain();g.gain.value=0;o.connect(g).connect(au.destination);o.start();
