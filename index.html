@@ -3629,7 +3629,7 @@ const drawn=()=>ghostCar&&gp&&gp.ta&&state!=="intro"&&Math.hypot(ghostCar.x-cars
 const coursePage=head=>`${head(CUPS[cup][0]+"カップ")}<div class="crs">${CUPS[cup][1].map((c,n)=>{const r=mode==="ta"?taGet(c)[0]:null;return act(`${outline(c)}<span><small>${COURSES[c].fin?"FINAL":n+1}</small><b>${COURSES[c].name}</b>${mode==="ta"?`<em>${r?`ベスト ${fmt(r.t)}　${CARS[r.car].name}`:"記録なし"}</em>`:""}</span>`,()=>startCourse(c),"crb",course===c?"data-first":"");}).join("")}</div>`;
 // ---------- LAN対戦 ----------
 // 端末どうしをWebRTCで直接つなぐ。相手を見つけるときだけ、部屋番号の受付サーバーか手渡しのコードを使う
-const NVER=2,NMAX=8;
+const NVER=3,NMAX=8;
 const NET={on:false,host:false,id:0,peers:new Map(),list:[],room:"",S:null,goAt:0,off:0,rtt:1e9,msg:"",busy:"",cfg:"",seen:new Set(),acc:0,acc2:0,sig:"wss://0.peerjs.com/peerjs",mqu:"wss://broker.emqx.io:8084/mqtt",mic:null,diag:"",fail:false};
 let myName="";try{myName=(localStorage.getItem("touge-name")||"").slice(0,10);}catch(e){}if(!myName)myName="ドライバー"+(Math.random()*90+10|0);
 let joinCode="",wake=null;
@@ -3653,21 +3653,41 @@ function sdpOpen(code,type){
 const gathered=pc=>new Promise(r=>{if(pc.iceGatheringState==="complete")return r();const t=setTimeout(r,3000);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r();}});});
 const ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun.cloudflare.com:3478"]},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}];
 const cands=d=>{const n={};for(const m of String(d&&d.sdp||"").matchAll(/a=candidate:\S+ 1 (\w+) \d+ (\S+) \d+ typ (\w+)/g)){const k=m[3]==="host"?/\.local$/.test(m[2])?"mdns":"ip":m[3];n[k]=(n[k]||0)+1;}return Object.entries(n).map(([k,v])=>k+v).join(",")||"なし";};
-const diag=p=>`診断：受付 ${p.sg||"なし"}／自分 ${cands(p.pc.localDescription)}／相手 ${cands(p.pc.remoteDescription)}／接続 ${[...new Set(p.ice)].join(">")||"未開始"}`;
+const diag=p=>`診断(版${NVER})：受付 ${p.sg||"なし"}／自分 ${cands(p.pc.localDescription)}／相手 ${cands(p.pc.remoteDescription)}／接続 ${[...new Set(p.ice)].join(">")||"未開始"}`;
 function newPeer(){
   const pc=new RTCPeerConnection({iceServers:ICE}),p={pc,ice:[],sg:"",id:-1,open:false,r:pc.createDataChannel("r",{negotiated:true,id:0}),u:pc.createDataChannel("u",{negotiated:true,id:1,ordered:false,maxRetransmits:0})};
-  p.u.binaryType="arraybuffer";pc.addEventListener("iceconnectionstatechange",()=>p.ice.push(pc.iceConnectionState));p.r.onopen=()=>{p.open=true;clearTimeout(p.tm);NET.fail=false;if(!NET.host)micOff();if(NET.host)return;NET.busy="";nSend(p,{t:"hello",v:NVER,n:COURSES.length,me:mySel()});};
-  p.r.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&typeof m==="object")NET.host?hostMsg(p,m):guestMsg(p,m);};
-  p.u.onmessage=e=>{if(e.data instanceof ArrayBuffer)netPacket(e.data,p);};
-  p.r.onclose=()=>lost(p);let dt_=0;pc.onconnectionstatechange=()=>{const s=pc.connectionState;clearTimeout(dt_);if(s==="failed"||s==="closed")lost(p);else if(s==="disconnected")dt_=setTimeout(()=>lost(p),7000);};
+  p.u.binaryType="arraybuffer";pc.addEventListener("iceconnectionstatechange",()=>p.ice.push(pc.iceConnectionState));
+  p.onOpen=()=>{p.open=true;clearTimeout(p.tm);NET.fail=false;if(!NET.host)micOff();if(NET.host)return;NET.busy="";nSend(p,{t:"hello",v:NVER,n:COURSES.length,me:mySel()});};
+  p.onR=d=>{let m;try{m=JSON.parse(d);}catch(x){return;}if(m&&typeof m==="object")NET.host?hostMsg(p,m):guestMsg(p,m);};
+  p.onU=d=>{if(d instanceof ArrayBuffer)netPacket(d,p);};
+  p.r.onopen=p.onOpen;p.r.onmessage=e=>p.onR(e.data);p.u.onmessage=e=>p.onU(e.data);
+  // 直接つながらなくても、中継できる相手ならまだ切らない
+  const held=()=>!p.open&&NET.mq&&NET.mq.ok&&(p.ask||p.n),bad=()=>{if(held()){p.ask&&p.ask();}else lost(p);};
+  p.r.onclose=bad;let dt_=0;pc.onconnectionstatechange=()=>{const s=pc.connectionState;clearTimeout(dt_);if(s==="failed"||s==="closed")bad();else if(s==="disconnected")dt_=setTimeout(bad,7000);};
   return p;
 }
 async function mkOffer(p){await p.pc.setLocalDescription(await p.pc.createOffer());await gathered(p.pc);return sdpPack(p.pc.localDescription.sdp);}
 async function mkAnswer(p,code){await p.pc.setRemoteDescription(sdpOpen(code,"offer"));await p.pc.setLocalDescription(await p.pc.createAnswer());await gathered(p.pc);return sdpPack(p.pc.localDescription.sdp);}
 const nSend=(p,m)=>{if(p.r.readyState==="open")try{p.r.send(JSON.stringify(m));}catch(e){}},nAll=(m,not)=>{for(const p of NET.peers.values())if(p!==not)nSend(p,m);};
 const uAll=(b,not)=>{for(const p of NET.peers.values())if(p!==not&&p.u.readyState==="open"&&p.u.bufferedAmount<65536)try{p.u.send(b);}catch(e){}};
+// ---------- 中継：端末どうしが直接つながらないとき、受付と同じサーバーに走行データを通してもらう（中身は暗号化） ----------
+function toRelay(p,q,to){
+  if(p.relay||p.gone)return;p.relay=true;p.q=q;p.to=to;p.sg+=" 中継";
+  for(const c of[p.r,p.u])c.onopen=c.onclose=c.onmessage=null;p.pc.onconnectionstatechange=null;try{p.pc.close();}catch(e){}
+  const sent={},ch=bin=>({readyState:"open",get bufferedAmount(){return q.ws.bufferedAmount;},send:d=>{
+    if(!bin)return q.pub(to,{n:p.n,r:d});
+    const a=new Uint8Array(d),k=a[0]+":"+(a[0]===1?a[1]:0),now=performance.now();if(q.ws.bufferedAmount>8000||now-(sent[k]||0)<60)return;sent[k]=now;q.pub(to,{n:p.n,u:b64u(a)});}});
+  p.r=ch(false);p.u=ch(true);p.last=p.tick=performance.now();
+  p.iv=setInterval(()=>{const now=performance.now(),held_=now-p.tick>5000;p.tick=now;if(held_){p.last=now;return;}if(now-p.last>20000)return lost(p);q.pub(to,{n:p.n,hb:1});},2000);
+  p.onOpen();
+}
+function relayIn(p,m){
+  if(!p||!p.relay||p.gone)return;p.last=performance.now();
+  if(typeof m.r==="string")p.onR(m.r);else if(typeof m.u==="string"){try{p.onU(ub64(m.u).buffer);}catch(e){}}else if(m.x)lost(p);
+}
+const dropRelay=()=>{for(const p of[...NET.peers.values()])if(p.relay)lost(p);};
 function lost(p){
-  if(p.gone)return;p.gone=true;clearTimeout(p.tm);const dg=p.open?"":diag(p);try{p.pc.close();}catch(e){}
+  if(p.gone)return;const dg=p.open?"":diag(p);if(p.relay)p.q.pub(p.to,{n:p.n,x:1});p.gone=true;clearTimeout(p.tm);clearTimeout(p.ra);clearInterval(p.iv);try{p.pc.close();}catch(e){}
   if(!p.open&&!NET.host){NET.diag=dg;NET.fail=true;}
   if(NET.host){if(!p.open&&NET.on&&NET.inv!==p&&p.sg){NET.msg="入ろうとした人とつながりませんでした。";NET.diag=dg;NET.fail=true;roomPage();}if(NET.inv===p)NET.inv=null;if(p.id>0&&NET.peers.get(p.id)===p){NET.peers.delete(p.id);NET.seen.delete(p.id);netGone(p.id);roster();}}
   else if(NET.on&&NET.peers.get(0)===p)netLeave(p.open?"ホストとの接続が切れました。":NFAIL);
@@ -3686,22 +3706,22 @@ const canMq=()=>typeof crypto!=="undefined"&&!!crypto.subtle;
 async function mqKey(c){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(c),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode("ctrracing"),iterations:50000},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);}
 function mqOpen(code,topic,on){
   const s={dead:false,ok:false},T=new TextEncoder(),str=t=>{const b=T.encode(t);return[b.length>>8,b.length&255,...b];},pk=(t,b)=>{const l=[];let n=b.length;do{let d=n%128;n=n>>7;if(n)d|=128;l.push(d);}while(n);return new Uint8Array([t,...l,...b]);};
-  let hb=0,Q=new Uint8Array(0);const key=mqKey(code),ws=new WebSocket(NET.mqu,"mqtt");ws.binaryType="arraybuffer";
+  let hb=0,Q=new Uint8Array(0),out=Promise.resolve(),inq=Promise.resolve();const key=mqKey(code),ws=new WebSocket(NET.mqu,"mqtt");s.ws=ws;ws.binaryType="arraybuffer";
   s.close=()=>{s.dead=true;clearInterval(hb);try{ws.close(1000,"bye");}catch(e){}};
-  s.pub=async(to,m)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await key,T.encode(JSON.stringify(m))));if(ws.readyState===1)ws.send(pk(0x30,[...str(to),...iv,...d]));};
+  s.pub=(to,m)=>{out=out.then(async()=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await key,T.encode(JSON.stringify(m))));if(ws.readyState===1)ws.send(pk(0x30,[...str(to),...iv,...d]));}).catch(()=>{});return out;};
   ws.onopen=()=>ws.send(pk(0x10,[...str("MQTT"),4,2,0,60,...str("ctr"+Math.random().toString(36).slice(2,14))]));
   ws.onmessage=e=>{const a=new Uint8Array(e.data),q=new Uint8Array(Q.length+a.length);q.set(Q);q.set(a,Q.length);Q=q;
     for(;;){if(Q.length<2)return;let n=0,i=1,k=0,b;do{if(i>=Q.length||i>4)return;b=Q[i++];n|=(b&127)<<k;k+=7;}while(b&128);if(Q.length<i+n)return;const t=Q[0],B=Q.slice(i,i+n);Q=Q.slice(i+n);
       if(t>>4===2){if(B[1]){s.close();return on(null,"closed");}ws.send(pk(0x82,[0,1,...str(topic),0]));}
       else if(t>>4===9){s.ok=true;hb=setInterval(()=>{if(ws.readyState===1)ws.send(new Uint8Array([0xc0,0]));},30000);if(!s.dead)on(null,"ok");}
-      else if(t>>4===3){const o=2+(B[0]<<8|B[1])+(t&6?2:0);key.then(k=>crypto.subtle.decrypt({name:"AES-GCM",iv:B.slice(o,o+12)},k,B.slice(o+12))).then(d=>{if(!s.dead)on(JSON.parse(new TextDecoder().decode(d)));}).catch(()=>{});}}};
+      else if(t>>4===3){const o=2+(B[0]<<8|B[1])+(t&6?2:0);inq=inq.then(()=>key).then(k=>crypto.subtle.decrypt({name:"AES-GCM",iv:B.slice(o,o+12)},k,B.slice(o+12))).then(d=>{if(!s.dead)on(JSON.parse(new TextDecoder().decode(d)));}).catch(()=>{});}}};
   ws.onclose=()=>{clearInterval(hb);if(!s.dead){s.dead=true;on(null,"closed");}};return s;
 }
 const mqT=c=>"ctrracing"+NVER+"/"+c+"/";
 // マイクを許可すると、ブラウザーが本当のWi-Fi内アドレスを相手に渡せるようになる（音声は使わず、つながったら止める）
 function micOff(){if(NET.mic){for(const t of NET.mic.getTracks())t.stop();NET.mic=null;}}
 async function micOn(){try{micOff();NET.mic=await navigator.mediaDevices.getUserMedia({audio:true});return true;}catch(e){NET.msg="マイクを許可できませんでした。ブラウザーの設定で、このページのマイクを許可してください。";setup();return false;}}
-function netOn(host){NET.on=true;NET.host=host;NET.id=0;NET.off=0;NET.rtt=1e9;NET.peers.clear();NET.seen.clear();NET.S=null;NET.run=null;NET.msg="";NET.cfg="";NET.inv=NET.ws=NET.mq=NET.nx=null;NET.sigSt="";NET.diag="";NET.path="";NET.fail=false;link="lan";players=1;taOff();vsKeep=null;
+function netOn(host){NET.on=true;NET.host=host;NET.id=0;NET.off=0;NET.rtt=1e9;NET.peers.clear();NET.seen.clear();NET.S=null;NET.run=null;NET.msg="";NET.cfg="";NET.inv=NET.ws=NET.mq=NET.nx=NET.byN=null;NET.sigSt="";NET.diag="";NET.path="";NET.fail=false;link="lan";players=1;taOff();vsKeep=null;
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>{wake=w;}).catch(()=>{});}catch(e){}}
 function netHost(){
   if(typeof RTCPeerConnection==="undefined"){NET.msg="このブラウザーは端末どうしの通信に対応していません。";setup();return;}
@@ -3711,11 +3731,12 @@ const okDesc=(d,t)=>d&&d.type===t&&typeof d.sdp==="string"&&d.sdp.length<12000?{
 async function takeOffer(m,via,reply){ // ホスト：入りたい人の接続情報に返事をする
   if(!m||typeof m.n!=="string"||m.n.length>24)return;NET.nx=NET.nx||new Map();const old=NET.nx.get(m.n);if(old){if(old!==1)reply(old);return;}
   const d=okDesc(m.d,"offer");if(!d)return;if(NET.peers.size>=NMAX-1)return reply({n:m.n,e:"部屋がいっぱいです。"});NET.nx.set(m.n,1);
-  const p=newPeer();p.sg=via;p.tm=setTimeout(()=>{if(!p.open)lost(p);},32000);
+  const p=newPeer();p.sg=via;p.n=m.n;NET.byN=NET.byN||new Map();NET.byN.set(m.n,p);p.tm=setTimeout(()=>{if(!p.open)lost(p);},32000);
   try{await p.pc.setRemoteDescription(d);await p.pc.setLocalDescription(await p.pc.createAnswer());await gathered(p.pc);const a={n:m.n,d:{type:"answer",sdp:p.pc.localDescription.sdp}};NET.nx.set(m.n,a);reply(a);}catch(e){p.sg+=" "+e.name;lost(p);reply({n:m.n,e:"接続情報を読み取れませんでした（"+e.name+"）。"});}
 }
 function hostMq(code){ // ホスト側の予備の受付。切れたらつなぎ直す
-  if(NET.mq)NET.mq.close();if(!canMq())return;try{const q=NET.mq=mqOpen(code,mqT(code)+"h",(m,st)=>{if(!NET.on||!NET.host||NET.mq!==q)return;if(st==="ok"){NET.room=code;NET.sigSt="ok";roomPage();}else if(st==="closed")setTimeout(()=>{if(NET.on&&NET.host&&NET.mq===q)hostMq(code);},6000);else takeOffer(m,"予備",a=>q.pub(mqT(code)+"g/"+m.n,a));});}catch(e){}}
+  if(NET.mq)NET.mq.close();if(!canMq())return;try{const q=NET.mq=mqOpen(code,mqT(code)+"h",(m,st)=>{if(!NET.on||!NET.host||NET.mq!==q)return;if(st==="ok"){NET.room=code;NET.sigSt="ok";roomPage();}else if(st==="closed"){dropRelay();setTimeout(()=>{if(NET.on&&NET.host&&NET.mq===q)hostMq(code);},6000);}else if(m&&m.d)takeOffer(m,"予備",a=>q.pub(mqT(code)+"g/"+m.n,a));else if(m&&typeof m.n==="string"){const p=NET.byN&&NET.byN.get(m.n);if(!p||p.gone)return;
+      if(m.relay){const to=mqT(code)+"g/"+m.n;if(p.relay)q.pub(to,{n:m.n,relay:1});else if(!p.open||p.id<1){q.pub(to,{n:m.n,relay:1});toRelay(p,q,to);}}else relayIn(p,m);}});}catch(e){}}
 function openRoom(n){
   const code=NET.room||String(Math.random()*90000+10000|0),was=NET.sigSt==="ok";if(!was)NET.sigSt="wait";
   try{NET.ws=sigOpen(roomId(code),(m,s)=>{
@@ -3731,7 +3752,8 @@ function netJoin(code){
   const mic=NET.mic;netOn(false);NET.mic=mic;NET.fail=false;NET.diag="";NET.busy="部屋を探しています…";setup();const p=newPeer(),n=Math.random().toString(36).slice(2,14),live=()=>NET.on&&NET.peers.get(0)===p&&!p.gone;NET.peers.set(0,p);
   let got=false,s1="",s2=canMq()?"":"x",pub=false;const S=[],bad=t=>{NET.diag=diag(p);NET.fail=true;netLeave(t);};
   p.tm=setTimeout(()=>{if(!p.open&&live())bad(got?NFAIL:`部屋番号 ${code} から返事がありません。番号と、ホストの画面がロビーのままかを確認してください。`);},32000);
-  const offer=mkDesc(p).then(d=>({n,d})),ans=async(m,via)=>{if(got||!live()||!m||m.n!==n)return;got=true;p.sg=via;NET.ws&&NET.ws.close();NET.mq&&NET.mq.close();if(m.e)return bad(cleanMsg(m.e));clearTimeout(p.tm);p.tm=setTimeout(()=>{if(!p.open&&live())bad(NFAIL);},15000);NET.busy="端末どうしをつないでいます…";if(state==="menu")setup();const d=okDesc(m.d,"answer");try{await p.pc.setRemoteDescription(d);}catch(e){p.sg+=" "+e.name;bad(NFAIL);}};
+  const offer=mkDesc(p).then(d=>({n,d})),ans=async(m,via)=>{if(got||!live()||!m||m.n!==n)return;got=true;p.sg=via;NET.ws&&NET.ws.close();if(m.e)return bad(cleanMsg(m.e));clearTimeout(p.tm);p.tm=setTimeout(()=>{if(!p.open&&live())bad(NFAIL);},25000);
+    let tries=0;p.n=n;p.ask=()=>{if(!live()||p.open)return;clearTimeout(p.ra);if(NET.mq&&NET.mq.ok){tries++;NET.busy="直接つながらないので、中継に切り替えています…";if(state==="menu")setup();NET.mq.pub(mqT(code)+"h",{n,relay:1});}if(tries<6)p.ra=setTimeout(p.ask,3000);};p.ra=setTimeout(p.ask,6000);NET.busy="端末どうしをつないでいます…";if(state==="menu")setup();const d=okDesc(m.d,"answer");try{await p.pc.setRemoteDescription(d);}catch(e){p.sg+=" "+e.name;bad(NFAIL);}};
   const spare=async()=>{if(pub||got||!live()||s2!=="ok")return;pub=true;p.sg+="予備へ送信 ";const o=await offer;if(live())NET.mq.pub(mqT(code)+"h",o);};
   const dead=()=>{if(got||!live())return;if(s1==="x"&&s2==="x")bad("部屋番号の受付につながりません。インターネット接続を確認するか、コードの手渡しを使ってください。");};
   try{NET.ws=sigOpen("ctrguest"+n,async(m,s)=>{if(!live()){s.close();return;}
@@ -3739,7 +3761,7 @@ function netJoin(code){
     else if(m.type==="ANSWER")ans(m.payload,"通常");
     else if(m.type==="EXPIRE"){if(!got&&s2==="x")bad(`部屋番号 ${code} が見つかりません。`);else spare();}
     else if(["CLOSED","ERROR","INVALID-KEY"].includes(m.type)){s.close();s1="x";spare();dead();}});}catch(e){s1="x";}
-  if(canMq())try{NET.mq=mqOpen(code,mqT(code)+"g/"+n,(m,st)=>{if(st==="ok"){s2="ok";if(s1==="x")spare();else setTimeout(spare,5000);}else if(st==="closed"){s2="x";dead();}else ans(m,"予備");});}catch(e){s2="x";}
+  if(canMq())try{NET.mq=mqOpen(code,mqT(code)+"g/"+n,(m,st)=>{if(st==="ok"){s2="ok";if(s1==="x")spare();else setTimeout(spare,5000);}else if(st==="closed"){s2="x";if(p.relay)lost(p);else dead();}else if(m&&m.n===n&&!m.d&&!m.e){if(m.relay)toRelay(p,NET.mq,mqT(code)+"h");else relayIn(p,m);}else ans(m,"予備");});}catch(e){s2="x";}
 }
 async function mkDesc(p){await p.pc.setLocalDescription(await p.pc.createOffer());await gathered(p.pc);return{type:"offer",sdp:p.pc.localDescription.sdp};}
 const cleanMsg=t=>esc(String(t)).slice(0,80);
@@ -3752,7 +3774,7 @@ async function takeInvite(t){
   if(NET.peers.get(0)===p)menuAt("manual");
 }
 const pickCode=(t,k)=>{t=String(t).trim();const m=new RegExp("#"+k+"=([\\w-]+)").exec(t);return m?m[1]:t.replace(/\s+/g,"");};
-function netClose(){micOff();if(NET.ws)NET.ws.close();if(NET.mq)NET.mq.close();NET.ws=NET.mq=NET.nx=null;clearTimeout(NET.rt);const P=[...NET.peers.values()];if(NET.inv)P.push(NET.inv);NET.on=false;for(const p of P){nSend(p,{t:"bye"});p.gone=true;clearTimeout(p.tm);setTimeout(()=>{try{p.pc.close();}catch(e){}},150);}
+function netClose(){micOff();if(NET.ws)NET.ws.close();const mq=NET.mq;if(mq)setTimeout(()=>mq.close(),400);NET.ws=NET.mq=NET.nx=NET.byN=null;clearTimeout(NET.rt);const P=[...NET.peers.values()];if(NET.inv)P.push(NET.inv);NET.on=false;for(const p of P){nSend(p,{t:"bye"});p.gone=true;clearTimeout(p.tm);clearTimeout(p.ra);clearInterval(p.iv);setTimeout(()=>{try{p.pc.close();}catch(e){}},150);}
   NET.peers.clear();NET.inv=null;NET.S=null;NET.run=null;NET.room="";NET.repC=NET.busy="";NET.list=[];NET.host=false;if(keepK!==null){klass=keepK;keepK=null;}if(keepD!==null){dopa=keepD;keepD=null;}if(wake){try{wake.release();}catch(e){}wake=null;}}
 function netLeave(msg){const was=state;netClose();loading=null;$("load").className="off";gp=null;NET.msg=msg||"";const j=NET.fail&&joinCode.length===5;if(!NET.fail)NET.diag="";menuAt(j?"join":"lan");}
 let keepK=null,keepD=null;
@@ -3809,7 +3831,7 @@ function hostMsg(p,m){
   else if(m.t==="bye")lost(p);
 }
 function guestMsg(p,m){
-  if(m.t==="you"){NET.id=m.id|0;NET.sync=0;for(let i=0;i<5;i++)setTimeout(netPing,i*120);if(NET.ws)NET.ws.close();if(NET.mq)NET.mq.close();menuAt("room");setTimeout(netPath,1500);}
+  if(m.t==="you"){NET.id=m.id|0;NET.sync=0;for(let i=0;i<5;i++)setTimeout(netPing,i*120);if(NET.ws)NET.ws.close();if(NET.mq&&!p.relay)NET.mq.close();menuAt("room");setTimeout(netPath,1500);}
   else if(m.t==="no"){netLeave(cleanMsg(m.m));}
   else if(m.t==="list"&&Array.isArray(m.list)){takeList(m.list.slice(0,NMAX).map(q=>okSel(q,q.id&7)));NET.cfg=cleanMsg(m.cfg||"");NET.hostRun=!!m.run;if(NET.S)owAdd();roomPage();}
   else if(m.t==="pong"){const now=performance.now(),r=now-m.a;if(r<NET.rtt*1.15+1){NET.rtt=Math.min(r,NET.rtt*1.02+.1);NET.off=m.b+r/2-now;}}
@@ -3821,7 +3843,7 @@ function guestMsg(p,m){
   else if(m.t==="room"){NET.S=null;loading=null;$("load").className="off";gp=null;menuAt("room");}
   else if(m.t==="bye")netLeave("ホストが部屋を閉じました。");
 }
-async function netPath(){const p=NET.peers.get(0);if(!p||p.gone)return;try{const st=await p.pc.getStats(),m=new Map();st.forEach(v=>m.set(v.id,v));let q=null;m.forEach(v=>{if(v.type==="transport"&&v.selectedCandidatePairId)q=m.get(v.selectedCandidatePairId);});if(!q)m.forEach(v=>{if(v.type==="candidate-pair"&&v.state==="succeeded"&&(v.nominated||v.selected))q=v;});const a=q&&m.get(q.localCandidateId),b=q&&m.get(q.remoteCandidateId);NET.path=[a,b].some(c=>c&&c.candidateType==="relay")?"中継サーバー経由":"直接";}catch(e){NET.path="";}roomPage();}
+async function netPath(){const p=NET.peers.get(0);if(!p||p.gone)return;if(p.relay){NET.path="サーバー中継（少し遅れることがあります）";roomPage();return;}try{const st=await p.pc.getStats(),m=new Map();st.forEach(v=>m.set(v.id,v));let q=null;m.forEach(v=>{if(v.type==="transport"&&v.selectedCandidatePairId)q=m.get(v.selectedCandidatePairId);});if(!q)m.forEach(v=>{if(v.type==="candidate-pair"&&v.state==="succeeded"&&(v.nominated||v.selected))q=v;});const a=q&&m.get(q.localCandidateId),b=q&&m.get(q.remoteCandidateId);NET.path=[a,b].some(c=>c&&c.candidateType==="relay")?"中継サーバー経由":"直接";}catch(e){NET.path="";}roomPage();}
 const netPing=()=>{if(NET.on&&!NET.host)nAll({t:"ping",a:performance.now()});};
 function netWx(m){NET.mute=true;owWx(m.a|0,m.b|0);NET.mute=false;if(state==="pause"&&OW&&!gfxOpen&&!$("owm")&&$("overlay").className==="full pz owp")pauseMenu(cursor);}
 function netRoom(){NET.S=null;vsKeep=null;gp=null;nAll({t:"room"});menuAt("room");roster();}
@@ -3845,7 +3867,7 @@ function netPacket(b,p){
   if(!NET.S||!cars||loading||b.byteLength<6)return;const v=new DataView(b),k=v.getUint8(0);
   if(k===1&&b.byteLength>=52){const id=v.getUint8(1);if(NET.host){if(id!==p.id)return;uAll(b,p);}const c=cars.find(q=>q.nid===id);if(!c||!c.net)return;let i=2;const f=()=>{const n=v.getFloat32(i);i+=4;return isFinite(n)?n:0;},h=s=>{const n=v.getInt16(i)/s;i+=2;return n;},q=s=>{const n=v.getInt8(i)/s;i++;return n;};
     const t=f();if(t<c.pt_)if(c.pt_-t<5)return;c.pt_=t;const n={x:f(),z:f(),prog:f(),y:f(),done:f(),a:h(1e4),v:h(100),vx:h(100),vz:h(100),r:h(1e3),og:h(1e3),air:h(100),st:q(100),roll:q(400),pitch:q(400),br:q(1)};n.skid=v.getUint8(i++)/255;n.fl=v.getUint8(i++);n.idx=h(1);
-    const lag=Math.max(0,Math.min(.25,(NET.goAt?(nNow()-NET.goAt)/1000:time)-t)),w=n.a+n.r*lag/2-n.a,cs=Math.cos(w),sn=Math.sin(w),vx=n.vx*cs+n.vz*sn,vz=n.vz*cs-n.vx*sn;n.x+=vx*lag;n.z+=vz*lag;n.a+=n.r*lag;n.vx=vx;n.vz=vz;n.age=0;
+    const far=[...NET.peers.values()].some(q=>q.relay),lag=Math.max(0,Math.min(far?.45:.25,(NET.goAt?(nNow()-NET.goAt)/1000:time)-t)),w=n.a+n.r*lag/2-n.a,cs=Math.cos(w),sn=Math.sin(w),vx=n.vx*cs+n.vz*sn,vz=n.vz*cs-n.vx*sn;n.x+=vx*lag;n.z+=vz*lag;n.a+=n.r*lag;n.vx=vx;n.vz=vz;n.age=0;
     if(c.n&&!c.hid&&Math.hypot(c.x-n.x,c.z-n.z)<14){c.ex=c.x-n.x;c.ez=c.z-n.z;c.ea=Math.atan2(Math.sin(c.a-n.a),Math.cos(c.a-n.a));}else{c.ex=c.ez=c.ea=0;c.py=undefined;c.oy=n.y;c.og=n.og;}
     c.hid=false;c.n=n;c.done=n.done>0?n.done:0;}
   else if(k===2&&!NET.host){const L=v.getUint8(1),t=v.getFloat32(2);if(b.byteLength<6+L*13||t<(NET.ct??-1)&&NET.ct-t<5)return;NET.ct=t;const lag=Math.max(0,Math.min(.25,time-t));
@@ -3854,7 +3876,7 @@ function netPacket(b,p){
 function netCar(c,dt){
   if(!c.human){ // CPUは道のり上の位置だけ受け取る
     if(c.nv===undefined)return;c.v+=(c.nv-c.v)*Math.min(1,10*dt);c.skid=c.nsk;c.cbr=c.nbr?.1:0;const e=c.pe*Math.min(1,5*dt);c.pe-=e;cpuMove(c,dt,e);return;}
-  const n=c.n;if(!n)return;n.age+=dt;if(n.age>.35){const k=Math.exp(-6*dt);n.vx*=k;n.vz*=k;n.v*=k;n.r*=k;}
+  const n=c.n;if(!n)return;n.age+=dt;if(n.age>.6){const k=Math.exp(-6*dt);n.vx*=k;n.vz*=k;n.v*=k;n.r*=k;}
   const w=n.r*dt,cs=Math.cos(w),sn=Math.sin(w),vx=n.vx*cs+n.vz*sn;n.vz=n.vz*cs-n.vx*sn;n.vx=vx;n.x+=n.vx*dt;n.z+=n.vz*dt;n.a+=w;const k=Math.exp(-9*dt),s=1-Math.exp(-14*dt);c.ex*=k;c.ez*=k;c.ea*=k;
   c.x=n.x+c.ex;c.z=n.z+c.ez;c.a=n.a+c.ea;c.v=n.v;c.vx=n.vx;c.vz=n.vz;c.r=n.r;c.st+=(n.st-c.st)*s;c.roll+=(n.roll-c.roll)*s;c.pitch+=(n.pitch-c.pitch)*s;c.skid=n.skid;c.braking=!!(n.fl&1);c.handOn=!!(n.fl&2);c.slip=0;
   if(OW){c.oy+=(n.y+Math.hypot(n.vx,n.vz)*n.og*Math.min(.3,n.age)-c.oy)*s;c.og+=(n.og-c.og)*s;return;}
