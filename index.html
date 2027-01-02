@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>CTRRacing</title>
+<script>window.APPV="effffdaaf0";window.APPD="2027.1.2"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -347,6 +348,7 @@ body.mbg #menu:not(.p-garage):not(.p-login):not(.p-roul):not(.p-look){background
 body.mbg #menu.p-options,body.mbg #menu.p-cup,body.mbg #menu.p-course,body.mbg #menu.p-pads,body.mbg #menu.p-gfx,body.mbg #menu.p-gfxask,body.mbg #menu.p-account,body.mbg #menu.p-trade{background:rgb(var(--k)/.72)!important}body.mbg #menu.p-car{background:linear-gradient(270deg,rgb(var(--k)/.84) 0 36%,rgb(var(--k)/0) 62%),linear-gradient(0deg,rgb(var(--k)/.72),rgb(var(--k)/0) 34%)!important}@media(orientation:portrait){body.mbg #menu.p-car{background:linear-gradient(0deg,rgb(var(--k)/.88) 0 50%,rgb(var(--k)/.1) 72%)!important}}
 @media(prefers-reduced-motion:reduce){.lgc .pop s{animation:none}}
 .sub{flex-wrap:wrap}.sub .chip{white-space:nowrap}
+.upm{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--paint);text-wrap:balance;max-width:min(440px,90vw)}#menu .gbtn[aria-busy=true]{opacity:.65}@media(max-height:560px){.upm{font-size:11.5px;margin-top:2px}#menu .press{margin-top:1.6vh!important;padding-block:8px}#menu .title .gbtn{padding-block:7px}}
 </style>
 </head>
 <body class="s-load">
@@ -5347,7 +5349,7 @@ function setup(){
   const crumbs=at<0?"":`<ol class="route">${names.map((n,i)=>`<li class="${i===at?"on":i<at?"done":""}">${n}</li>`).join("")}</ol>`;
   let h="",foot="<span><kbd>A</kbd>決定</span><span><kbd>B</kbd>戻る</span>";
   if(page==="title"){
-    h=`<div class="title"><h1><span class="paint">CTR</span><span class="paint">RACING</span></h1>${act("PRESS START",()=>goPage(gfxNew?"gfxask":lgDue()?"login":"top"),"press","data-first")}${act(`グラフィック設定<small>　${presetName()}</small>`,()=>{gfxFrom="title";goPage("gfx");},"gbtn")}${act(AC.uid?`アカウント<small>　${esc(AC.name)}</small>`:"ログイン<small>　アカウントを作る</small>",()=>{AC.msg="";acSure=false;goPage("account");},"gbtn ab")}</div>`;
+    h=`<div class="title"><h1><span class="paint">CTR</span><span class="paint">RACING</span></h1>${act("PRESS START",()=>goPage(gfxNew?"gfxask":lgDue()?"login":"top"),"press","data-first")}${act(`グラフィック設定<small>　${presetName()}</small>`,()=>{gfxFrom="title";goPage("gfx");},"gbtn")}${act(AC.uid?`アカウント<small>　${esc(AC.name)}</small>`:"ログイン<small>　アカウントを作る</small>",()=>{AC.msg="";acSure=false;goPage("account");},"gbtn ab")}${upBtn()}</div>`;
   }else if(page==="top"||page==="multi"||page==="mode"){
     const big=(k,t,d,fn,first)=>act(`<strong>${k}</strong><span><b>${t}</b><small>${d}</small></span>`,fn,"pcard md",first?"data-first":""),set=(l,p)=>()=>{link=l;players=l==="split"?Math.max(2,players):1;if(l==="solo"||l==="split"){if(l==="split"&&mode==="ta")mode="gp";}carP=0;reset();goPage(p);};
     if(page==="top")h=head("遊び方")+`<div class="cards c3 c4">${big("1P","シングル","グランプリ、VS、タイムアタック",set("solo","mode"),link==="solo")}${big("2P+","マルチプレイ","画面分割、または同じWi-FiのLAN対戦",()=>goPage("multi"),link!=="solo")}${big("改","ガレージ","パーツを付けて、グレードも上げる",()=>{carP=0;goGarage("top");})}${big("中古","中古車ショップ","傷んだ車を安く買って、直しながら走る",()=>{carP=0;goUsed("top");})}</div><div class="sub">${act("コントローラー設定",()=>{padsFrom="top";goPage("pads");},"chip")}<span>${l.length?l.length+"台のコントローラーを接続中":"キーボードで操作中"}</span>${act(`ログインボーナス${lgDue()?"<b>受け取れます</b>":""}`,()=>goPage("login"),"chip rlc")}${act(`ルーレット<b>${rlLeft()||""}</b>`,rlOpen,"chip rlc")}${act("メニューのデザイン",()=>goPage("look"),"chip")}<span class="kc">鍵 <b>${keyBal()}</b> Key　車 <b>${ownL().length}</b>／${CARS.length}台</span></div>`;
@@ -6281,6 +6283,26 @@ function mbShot(me,asp,dt){ // 展示室と同じ構図を、走る車のまわ�
   const S=SHOTS[page]||SHOTS.options,tall=asp<1,o=clock*.16+2.4,n=cars.length,far=tall?1.5:asp<1.5?(CARP()?1.5:1.2):1;let e=S[0]||[Math.sin(o)*6.4,1.5,Math.cos(o)*8];e=e.map((v,i)=>i===1?v*(tall?1.3:1)+.15:v*far);const lim=Math.max(2.4,W-.5);e[0]=Math.max(-lim-me.off,Math.min(lim-me.off,e[0]));if(Math.hypot(e[0],e[2])<5.2)e[2]=Math.sign(e[2]||1)*Math.sqrt(27-Math.min(26,e[0]*e[0]));
   const fov=S[3]*(CARP()&&asp<1.5?(tall?1.5:1.25):1)*(tall?1.15:1),sx=tall?0:S[2][0],sy=tall?(page==="title"?.28:CARP()&&tab()?.52:.36):S[2][1],want=[...e,...S[1],sx,sy,fov];if(!MB.cam)MB.cam=want.slice();const k=1-Math.exp(-dt*3.4);MB.cam=MB.cam.map((v,i)=>v+(want[i]-v)*k);const c=MB.cam,g=grade(me),my=yOf(me),s=Math.sin(me.a),h=Math.cos(me.a),W_=(x,y,z)=>[me.x+h*x+s*z,my+y+g*z,me.z-s*x+h*z],E=W_(c[0],c[1],c[2]),T=W_(c[3],c[4],c[5]),F=T.map((v,i)=>v-E[i]),l=Math.hypot(...F),f=F.map(v=>v/l),q=Math.hypot(f[0],f[2])||1,R=[-f[2]/q,0,f[0]/q],U=[-f[1]*f[0]/q,q,-f[1]*f[2]/q],t=Math.tan(c[8]/2);
   return{eye:E,tgt:E.map((v,i)=>v+(f[i]-R[i]*c[6]*t*asp-U[i]*c[7]*t)*8),fov:c[8],fog:0};}
+// ========== アップデートを確認（公開したサイトから開いたときだけ） ==========
+// 新しい版は、全部そろってから入れ替える。途中で切れても、今の版はそのまま遊べる
+const UP={msg:"",busy:false,ready:false,ver:typeof window!=="undefined"&&window.APPV||""},upOK=()=>typeof location!=="undefined"&&/^https?:$/.test(location.protocol)&&typeof fetch==="function",upShow=(m,b=UP.busy)=>{UP.msg=m;UP.busy=b;if(state==="menu"&&page==="title")setup();};
+const upWait=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error("timeout")),ms))]);
+const upVer=async()=>{const r=await upWait(fetch("sw.js?"+Date.now(),{cache:"no-store"}),15000);if(!r.ok)throw new Error("http");const m=/ctrracing-(\w+)/.exec(await r.text());if(!m)throw new Error("ver");return m[1];};
+function upReload(v){try{gxSave();sessionStorage.setItem("ctr-upd",JSON.stringify({f:UP.ver,t:v}));}catch(e){}location.reload();}
+async function upGo(){
+  if(UP.busy)return;if(UP.ready){upReload("");return;}upShow("確認しています…",true);let v;
+  try{v=await upVer();}catch(e){upShow(navigator.onLine===false?"オフラインです。インターネットにつないでから、もう一度押してください。":"確認できませんでした。少し待ってから、もう一度押してください。",false);return;}
+  const sw=navigator.serviceWorker;if(!sw){try{await fetch("./",{cache:"reload"});}catch(e){}upReload(v);return;}
+  try{
+    const has=async()=>typeof caches!=="undefined"&&!!await caches.match("index.html",{cacheName:"ctrracing-"+v,ignoreSearch:true});
+    if(v!==UP.ver||!await has()){
+      upShow("新しい版をダウンロードしています…（約30MB）",true);const reg=await sw.getRegistration()||await sw.register("sw.js",{updateViaCache:"none"});await reg.update();
+      await upWait((async()=>{let none=0;for(;;){const w=reg.installing||reg.waiting,a=reg.active;if(w){none=0;if(w.state==="redundant")throw new Error("dl");}else if(a&&a.state==="activated"&&await has())return;else if(++none>12)throw new Error("dl");await new Promise(r=>setTimeout(r,400));}})(),300000);}
+  }catch(e){upShow("ダウンロードできませんでした。今の版はそのまま遊べます。通信を確かめて、もう一度押してください。",false);return;}
+  if(state==="menu"&&page==="title")upReload(v);else{UP.ready=true;upShow("",false);}}
+const upBtn=()=>upOK()?act(UP.ready?"新しい版に切り替える":UP.busy?"アップデート中…":"アップデートを確認",upGo,"gbtn up",UP.busy?'aria-busy="true"':"")+`<p class="upm" role="status">${UP.msg||(UP.ver?`バージョン ${window.APPD||""}（${UP.ver.slice(0,6)}）`:"")}</p>`:"";
+try{const q=JSON.parse(sessionStorage.getItem("ctr-upd")||"null");sessionStorage.removeItem("ctr-upd");if(q)UP.msg=(UP.ver!==q.f?"アップデートしました。":q.t&&q.t!==UP.ver?"更新が反映されていません。もう一度押してください。":"最新版です。")+(UP.ver?`バージョン ${window.APPD||""}（${UP.ver.slice(0,6)}）`:"");}catch(e){}
+if(upOK()&&navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!UP.busy){UP.ready=true;upShow("新しい版の準備ができました。");}});
 // ---------- メニュー効果音 ----------
 const sfxPool={};
 function sfx(name){
@@ -7930,7 +7952,7 @@ function loop(now){
 detect();SHOTS_();netHash();lostNote();
 requestAnimationFrame(loop);
 // ---------- PWA：Webサーバーから開いたときだけオフライン用に保存する ----------
-if(typeof navigator!=="undefined"&&navigator.serviceWorker&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(e=>console.warn("オフライン保存に失敗しました",e));
+if(typeof navigator!=="undefined"&&navigator.serviceWorker&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(e=>console.warn("オフライン保存に失敗しました",e));
 </script>
 </body>
 </html>
