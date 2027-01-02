@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>CTRRacing</title>
-<script>window.APPV="7d98caaab9";window.APPD="2027.1.2"</script>
+<script>window.APPV="7010cc2cbc";window.APPD="2027.1.2"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -357,6 +357,13 @@ body.mbg #menu.p-options,body.mbg #menu.p-cup,body.mbg #menu.p-course,body.mbg #
 #menu.p-gas{background:linear-gradient(90deg,rgb(var(--k)/.86),rgb(var(--k)/.5) 60%,transparent)!important}#menu.p-gas .ask .opt{background:rgb(var(--k)/.82)}#menu.p-gas .ask .opt.pf{background:var(--b,rgb(var(--l)))}@media(max-width:720px){#menu.p-gas{background:rgb(var(--k)/.72)!important}}
 @media(max-height:560px){#overlay .pay .pur b{display:inline-flex;line-height:1.2}#overlay .pay .pur small{display:none}}
 [data-look=map] .pu .mid b{color:#9a5b00}[data-look=map] .pu .bad b{color:#c4160a}[data-look=map] #overlay .pay .pur .mid{color:#9a5b00}[data-look=map] #overlay .pay .pur .bad{color:#c4160a}[data-look=map] .pu i{background:rgb(0 0 0/.16)}@media(max-height:560px){#overlay .pay .pur.m{display:none}}.rk .rt_{display:inline;margin-left:.7em;font-size:.82em;font-weight:800;color:#d8281a}
+/* ========== お知らせ ========== */
+#menu .title .nwb{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(18px + env(safe-area-inset-right));margin:0!important;display:inline-flex;align-items:center;gap:8px;z-index:3}.nwb svg{width:20px;height:20px;fill:currentColor;flex:none}.nwb b,.nws em{font:800 12px/1 inherit;font-size:12px;font-style:normal;background:#d8281a;color:#fff;padding:4px 7px;border-radius:3px;white-space:nowrap}
+.nws{flex:1;min-height:0;overflow:auto;width:min(860px,100%);display:flex;flex-direction:column;gap:5px;padding:4px}.nws section{flex:none}#menu .nws .opt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:12px 16px;font-size:17px;font-weight:800;min-height:0}.nws .opt span{min-width:0}.nws .opt small{white-space:nowrap;font-size:12.5px;font-weight:500;opacity:.8}.nws em{margin-left:10px;vertical-align:2px}.nws ul{margin:0;padding:12px 18px 14px 36px;background:rgb(var(--k)/.8);line-height:1.75;font-size:15px;max-width:none}.nws li{margin:3px 0}#menu.p-news{background:rgb(var(--k)/.72)!important}
+@media(max-height:560px){#menu .title .nwb{top:calc(8px + env(safe-area-inset-top));padding:6px 12px!important;min-height:0;font-size:13px}#menu .nws .opt{padding:7px 12px;font-size:13.5px}.nws ul{font-size:12.5px;padding-block:7px;line-height:1.6}}
+@media(max-width:720px){#menu .nws .opt{font-size:14.5px;padding:10px 12px}.nws .opt small{font-size:11px}.nws ul{font-size:13.5px;padding-left:30px}}
+#menu .nws .opt small{display:block!important}#menu .nws .opt em,#menu .nwb b{color:#fff!important}
+@media(orientation:landscape){#menu .title h1{zoom:.86}}@media(orientation:landscape) and (max-height:560px){#menu .title h1{zoom:.74}}
 </style>
 </head>
 <body class="s-load">
@@ -4835,7 +4842,7 @@ const gpLine=()=>!gp?"":gp.ta?"タイムアタック":gp.vs?`VS　第${gp.n}戦`
 const gpHead=()=>gp.ta?"タイムアタック":gp.vs?"VS":CUPS[gp.cup][0]+"カップ";
 function taOn(){if(!taKeep)taKeep={cpu,dopa};cpu=dopa=false;}
 function taOff(){if(taKeep){cpu=taKeep.cpu;dopa=taKeep.dopa;taKeep=null;}ghost=ghostCar=rec_=null;goQuick=false;}
-const backOf=p=>({gas:PU.from,trade:"room",used:US.from,garage:gar.from,account:"title",roul:"top",login:"top",look:"top",top:"title",multi:"top",mode:link==="solo"?"top":link==="split"?"multi":"room",players:"mode",pads:padsFrom,car:NET.on&&!NET.host?"room":link==="split"?"players":"mode",power:"car",options:"power",cup:"options",course:"cup",lan:"multi",join:"lan",manual:"room",gfxask:"title",gfx:gfxFrom})[p]||"title";
+const backOf=p=>({news:"title",gas:PU.from,trade:"room",used:US.from,garage:gar.from,account:"title",roul:"top",login:"top",look:"top",top:"title",multi:"top",mode:link==="solo"?"top":link==="split"?"multi":"room",players:"mode",pads:padsFrom,car:NET.on&&!NET.host?"room":link==="split"?"players":"mode",power:"car",options:"power",cup:"options",course:"cup",lan:"multi",join:"lan",manual:"room",gfxask:"title",gfx:gfxFrom})[p]||"title";
 let padsFrom="top";
 function launch(){if(NET.on)netStart(false);else load(go);}
 function menuAt(p){if(p!=="garage")PU.on=false;closeOverlay();held="ok";state="menu";$("menu").style.display="flex";page=p;cursor=-1;setup();}
@@ -5363,7 +5370,7 @@ function setup(){
   const crumbs=at<0?"":`<ol class="route">${names.map((n,i)=>`<li class="${i===at?"on":i<at?"done":""}">${n}</li>`).join("")}</ol>`;
   let h="",foot="<span><kbd>A</kbd>決定</span><span><kbd>B</kbd>戻る</span>";
   if(page==="title"){
-    h=`<div class="title"><h1><span class="paint">CTR</span><span class="paint">RACING</span></h1>${act("PRESS START",()=>goPage(gfxNew?"gfxask":lgDue()?"login":"top"),"press","data-first")}${act(`グラフィック設定<small>　${presetName()}</small>`,()=>{gfxFrom="title";goPage("gfx");},"gbtn")}${act(AC.uid?`アカウント<small>　${esc(AC.name)}</small>`:"ログイン<small>　アカウントを作る</small>",()=>{AC.msg="";acSure=false;goPage("account");},"gbtn ab")}${upBtn()}</div>`;
+    h=`<div class="title"><h1><span class="paint">CTR</span><span class="paint">RACING</span></h1>${act("PRESS START",()=>goPage(gfxNew?"gfxask":lgDue()?"login":"top"),"press","data-first")}${act(`グラフィック設定<small>　${presetName()}</small>`,()=>{gfxFrom="title";goPage("gfx");},"gbtn")}${act(AC.uid?`アカウント<small>　${esc(AC.name)}</small>`:"ログイン<small>　アカウントを作る</small>",()=>{AC.msg="";acSure=false;goPage("account");},"gbtn ab")}${upBtn()}${nwBtn()}</div>`;
   }else if(page==="top"||page==="multi"||page==="mode"){
     const big=(k,t,d,fn,first)=>act(`<strong>${k}</strong><span><b>${t}</b><small>${d}</small></span>`,fn,"pcard md",first?"data-first":""),set=(l,p)=>()=>{link=l;players=l==="split"?Math.max(2,players):1;if(l==="solo"||l==="split"){if(l==="split"&&mode==="ta")mode="gp";}carP=0;reset();goPage(p);};
     if(page==="top")h=head("遊び方")+`<div class="cards c3 c4">${big("1P","シングル","グランプリ、VS、タイムアタック",set("solo","mode"),link==="solo")}${big("2P+","マルチプレイ","画面分割、または同じWi-FiのLAN対戦",()=>goPage("multi"),link!=="solo")}${big("改","ガレージ","パーツを付けて、グレードも上げる",()=>{carP=0;goGarage("top");})}${big("中古","中古車ショップ","傷んだ車を安く買って、直しながら走る",()=>{carP=0;goUsed("top");})}</div><div class="sub">${act("コントローラー設定",()=>{padsFrom="top";goPage("pads");},"chip")}<span>${l.length?l.length+"台のコントローラーを接続中":"キーボードで操作中"}</span>${act(`ログインボーナス${lgDue()?"<b>受け取れます</b>":""}`,()=>goPage("login"),"chip rlc")}${act(`ルーレット<b>${rlLeft()||""}</b>`,rlOpen,"chip rlc")}${act("メニューのデザイン",()=>goPage("look"),"chip")}<span class="kc">鍵 <b>${keyBal()}</b> Key　車 <b>${ownL().length}</b>／${CARS.length}台</span></div>`;
@@ -5374,6 +5381,7 @@ function setup(){
   }else if(page==="garage"){h=garagePage(head);foot="<span><kbd>A</kbd>決定</span><span><kbd>B</kbd>戻る</span><span><kbd>LB</kbd><kbd>RB</kbd>車を切り替え</span>";if(page==="garage")foot+="<span><kbd>G</kbd><kbd>R2</kbd>吹かす</span>";
   }else if(page==="trade"){h=NET.on?tradePage(head):"";
   }else if(page==="login"){h=loginPage(head);
+  }else if(page==="news"){h=newsPage(head);
   }else if(page==="gas"){h=gasPage(head);
   }else if(page==="roul"){h=head("ルーレット")+rlBody();
   }else if(page==="look"){h=lookPage(head);
@@ -6392,6 +6400,24 @@ function gasPage(head){
   if(!T.length)return head("準備ができました")+`<div class="ask"><p>1コースを走り切れます。</p>${act("出発する",puGo,"go","data-first")}</div>`;
   return head("燃料が足りません")+`<div class="ask">${T.map(t=>`<p><b>${CARS[t].name}</b>　残り <strong>${puLeft(t)}%</strong><br>1コースで 40% 使います。${no?"":"途中で空になると、リタイアして最下位になります。"}</p>`).join("")}${act(`${broke?"応急給油して":"満タンにして"}出発する<small>${broke?"無料で1コース分入れます":`${gxYen(PUC.f*T.length)} クレジット`}</small>`,()=>{for(const t of T)puDo(t,puFree(t)?"e":"f");puGo();},"go","data-first")}${act("整備場へ<small>オイル交換、洗車、改造もできます</small>",()=>{if(PU.from==="result")puOpen();else{gar.tab="fix";goGarage("gas");}},"opt")}${no?"":act("このまま走る",puGo,"opt")}</div>`;}
 function puRoom(){const t=mySel().car;if(!puNeed(t))return"";const f=puFree(t);return act(`<span>${f?"応急給油する":"ガソリンを満タンにする"}<small>　残り ${puLeft(t)}%　${f?"無料":"500 クレジット"}</small></span>`,()=>{puDo(t,f?"e":"f");NET.msg="給油しました。";netSel();setup();},"opt");}
+
+// ========== お知らせ（アップデートの内容） ==========
+const NEWS=[
+{"id":"20270102-13","d":"2027年1月2日","t":"お知らせボタンを追加","l":["タイトル画面の右上に「お知らせ」ボタンが付きました。アップデートで増えたものを、ここで確認できます。","まだ読んでいないアップデートがあるときは「新着」と出ます。"]},
+{"id":"20270102-12","d":"2027年1月2日","t":"ガソリン・オイル・汚れと整備場","l":["ガソリンは2.5コース、エンジンオイルは7コースで空になります。減るのはグランプリとVSだけです。","ガソリンが少なくなると出力が落ち、空になるとリタイアして最下位になります。オイルが不足すると、出力と加速が落ちます。","走ると車に水あかや泥が付きます。","レース結果の画面に「整備場」が付きました。給油500、オイル交換2,500、洗車1,000のほか、改造や塗装もできます。","LAN対戦は、全員が新しい版にそろえる必要があります。"]},
+{"id":"20270102-11","d":"2027年1月2日","t":"アップデートを確認するボタン","l":["タイトル画面のボタンから、新しい版をすぐに取り込めます。"]},
+{"id":"20270102-10","d":"2027年1月2日","t":"A13 Bionic向けの最適化","l":["グラフィック設定に「A13」を追加しました。画面の細かさを自動で調整して、なめらかに走れるようにします。"]},
+{"id":"20270102-09","d":"2027年1月2日","t":"グレードの切り替え","l":["特別仕様の限定車などを除く車で、ノーマル、スポーツ、高級などのグレードをガレージから切り替えられます。","付けたパーツと塗装は引き継ぎます。"]},
+{"id":"20270102-08","d":"2027年1月2日","t":"ログインボーナスとメニューの背景","l":["1か月分のログインボーナスが始まりました。割引券やカスタムパーツなどがもらえます。","毎日3回、豪華ルーレットを無料で回せます。","メニューの背景に、いろいろなコースがランダムで出ます。"]},
+{"id":"20270102-07","d":"2027年1月2日","t":"ルーレット・カスタムキット・限定車","l":["グランプリやVSのあとに、ルーレットを回せます。","屋根の飾りと小物が付くカスタムキットと、限定車を追加しました。","同じ車のグレードどうしで、クレジットを共通で使えます。"]},
+{"id":"20270102-06","d":"2027年1月2日","t":"メニューのデザインを4種類追加","l":["「メニューのデザイン」から、全5種類を切り替えられます。"]},
+{"id":"20270102-05","d":"2027年1月2日","t":"車ごとの塗装と、車の一覧の整理","l":["塗装を車ごとに保存できます。","車の一覧が、持っている車と持っていない車に分かれます。"]},
+{"id":"20270102-04","d":"2027年1月2日","t":"中古車ショップ","l":["汚れや傷みのある車を安く買えます。直しながら走れます。","品ぞろえは6時間ごとに入れ替わります。"]}
+];
+const NW={open:"",seen:""};try{NW.seen=localStorage.getItem("ctr-news")||NEWS[2].id;}catch(e){}
+const nwNew=()=>NEWS.filter(n=>n.id>NW.seen).length;
+const nwBtn=()=>act(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a6.3 6.3 0 0 0-6.3 6.3v4.5L3.6 17h16.8l-2.1-3.7V8.800A6.300 6.300 0 0 0 12 2.500zM9.600 18.700a2.500 2.500 0 0 0 4.800 0z"/></svg>お知らせ${nwNew()?"<b>新着</b>":""}`,()=>{NW.old=NW.seen;NW.open=NEWS[0].id;NW.seen=NEWS[0].id;try{localStorage.setItem("ctr-news",NW.seen);}catch(e){}goPage("news");},"gbtn nwb");
+const newsPage=head=>head("お知らせ")+`<div class="nws">${NEWS.map(n=>{const o=NW.open===n.id;return`<section${o?' class="on"':""}>${act(`<span>${n.t}${n.id>(NW.old||"")?"<em>新着</em>":""}</span><small>${n.d}</small>`,()=>{NW.open=o?"":n.id;const at=cursor;setup();cursor=at;focus(items());},"opt",`aria-expanded="${o}" ${o?"data-first":""}`)}${o?`<ul>${n.l.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</section>`;}).join("")}</div>`;
 
 // ---------- メニュー効果音 ----------
 const sfxPool={};
