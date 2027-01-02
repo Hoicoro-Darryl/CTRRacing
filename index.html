@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>CTRRacing</title>
-<script>window.APPV="effffdaaf0";window.APPD="2027.1.2"</script>
+<script>window.APPV="7d98caaab9";window.APPD="2027.1.2"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -349,6 +349,14 @@ body.mbg #menu.p-options,body.mbg #menu.p-cup,body.mbg #menu.p-course,body.mbg #
 @media(prefers-reduced-motion:reduce){.lgc .pop s{animation:none}}
 .sub{flex-wrap:wrap}.sub .chip{white-space:nowrap}
 .upm{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--paint);text-wrap:balance;max-width:min(440px,90vw)}#menu .gbtn[aria-busy=true]{opacity:.65}@media(max-height:560px){.upm{font-size:11.5px;margin-top:2px}#menu .press{margin-top:1.6vh!important;padding-block:8px}#menu .title .gbtn{padding-block:7px}}
+/* ========== 整備場 ========== */
+.pu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.pu>div{background:rgb(var(--k)/.72);border-radius:var(--r);padding:9px 12px;min-width:0}.pu small,.pu em{display:block;font-size:12px;color:var(--dim);font-style:normal;white-space:nowrap}.pu em{min-height:1.5em}.pu b{display:block;font:900 23px/1.25 var(--num);white-space:nowrap}.pu .dt b{font-size:18px;line-height:1.6}.pu i{display:block;height:6px;border-radius:3px;background:rgb(255 255 255/.18);margin:5px 0;overflow:hidden}.pu u{display:block;height:100%;background:#57c878;border-radius:3px}.pu .dt u{background:#a98a5c}.pu .mid u{background:#ffc531}.pu .mid b{color:#ffc531}.pu .bad u{background:#ff5242}.pu .bad b{color:#ff8a7c}#menu .pup{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5px}
+#overlay .pay .pur b{font-size:17px;display:flex;gap:14px;line-height:1.7;white-space:nowrap}#overlay .pay .pur .mid{color:#ffc531}#overlay .pay .pur .bad{color:#ff8a7c}
+@media(max-height:560px){.pu>div{padding:4px 9px}.pu b{font-size:16px}.pu .dt b{font-size:13px;line-height:1.55}.pu small,.pu em{font-size:9.5px}.pu i{margin:2px 0;height:4px}#overlay .pay .pur b{font-size:13px;gap:10px}}
+@media(max-width:720px){.pu>div{padding:7px 8px}.pu b{font-size:18px}.pu .dt b{font-size:14px}.pu small,.pu em{font-size:10.5px;letter-spacing:-.02em}}
+#menu.p-gas{background:linear-gradient(90deg,rgb(var(--k)/.86),rgb(var(--k)/.5) 60%,transparent)!important}#menu.p-gas .ask .opt{background:rgb(var(--k)/.82)}#menu.p-gas .ask .opt.pf{background:var(--b,rgb(var(--l)))}@media(max-width:720px){#menu.p-gas{background:rgb(var(--k)/.72)!important}}
+@media(max-height:560px){#overlay .pay .pur b{display:inline-flex;line-height:1.2}#overlay .pay .pur small{display:none}}
+[data-look=map] .pu .mid b{color:#9a5b00}[data-look=map] .pu .bad b{color:#c4160a}[data-look=map] #overlay .pay .pur .mid{color:#9a5b00}[data-look=map] #overlay .pay .pur .bad{color:#c4160a}[data-look=map] .pu i{background:rgb(0 0 0/.16)}@media(max-height:560px){#overlay .pay .pur.m{display:none}}.rk .rt_{display:inline;margin-left:.7em;font-size:.82em;font-weight:800;color:#d8281a}
 </style>
 </head>
 <body class="s-load">
@@ -1843,10 +1851,15 @@ void main(){vec3 l=p,nn=nr;lq_=p;
   float py=l.y,pz=l.z;l.y+=l.x*t.x+l.z*t.y;w=vec3(l.x*cos(a)+l.z*sin(a),l.y,l.z*cos(a)-l.x*sin(a))+o;sn=vec3(nn.x*cos(a)+nn.z*sin(a),nn.y,nn.z*cos(a)-nn.x*sin(a));if(sh>.5){w.x-=py*.6;w.z-=py*.42;w.y=o.y+pz*t.y+.07;}gl_Position=m*vec4(w,1.);v=c;}`,
 `#extension GL_OES_standard_derivatives : enable
 `+PREC+`uniform vec3 eye,hp,hd;uniform float g,nt,dk,hq,sm,wt,rr,rf,tm,sf,ff,sub;uniform vec2 res;uniform sampler2D rfx,atl,at2;uniform float dap,thm,drt;uniform vec4 pf;varying vec3 sn;varying vec3 v,w,lq_;
-vec4 dirtF(vec3 p,vec3 n,float k){ // 汚れ：下ほど泥、上はほこり、側面に雨だれ
-  if(k>1.5)k-=2.;float a=ns(p.zy*vec2(2.1,3.3)+p.x*1.7)*.55+ns(p.zy*vec2(7.,9.)+p.x*5.+3.)*.30+ns(vec2(p.z+p.x,p.y*.7)*31.)*.15,lo=smoothstep(.98,.18,p.y),mud=smoothstep(1.02-.30*k,1.20-.30*k,a+lo*.62),up=max(n.y,0.);
-  float film=k*(.26+.36*a)*(.62+.38*up),st=k*.26*smoothstep(.55,.8,ns(vec2((p.z+p.x)*19.,p.y*1.6)))*(1.-up);
-  return vec4(mix(vec3(.47,.42,.35),vec3(.27,.21,.15)*(.8+.5*a),mud),clamp(max(film+st,mud*.93),0.,.95));}
+vec4 dirtF(vec3 p,vec3 n,float k){ // k=水あか(整数部/31)+泥(小数部)。64以上はガレージ
+  if(k>63.5)k-=64.;float W=floor(k)/31.,M=min(1.,fract(k)/.98),up=clamp(n.y*1.25-.1,0.,1.),sd=1.-up;
+  float bl=ns(vec2(p.z*1.9+p.x*1.3,p.y*2.3+p.x*.8))*.62+ns(vec2(p.z*6.1-p.x*3.4,p.y*5.3+p.x*5.7))*.38,hf=ns(vec2(p.z*27.+p.x*9.,p.y*25.+p.x*19.));
+  float g1=ns(vec2(p.z*47.+p.x*23.,p.x*43.-p.z*19.+p.y*37.)),g2=ns(vec2(p.z*83.-p.x*31.,p.y*71.+p.x*79.)),gr=g1*.55+g2*.45;
+  float run=ns(vec2((p.z+p.x*1.2)*31.,p.y*1.5+3.))*.55+ns(vec2((p.z-p.x)*67.,p.y*2.9))*.45,low=smoothstep(1.3,.15,p.y);
+  float ed=(1.-smoothstep(.0,.035,abs(bl-.5)))*gr,film=W*clamp(.13+.30*low*(.5+bl)+.34*sd*smoothstep(.40,.85,run)*(.35+.65*low)+.30*smoothstep(.38,.80,gr*.72+bl*.28)*(.45+.55*up)+.16*ed,0.,.74);
+  float a=(p.z+1.78)*1.9,c=(p.z-.62)*2.1,q=exp(-a*a)+.8*exp(-c*c),h=.26+.20*M+.36*q*M+(bl-.5)*.40+(hf-.5)*.20+(g1-.5)*.12,y=p.y-.06;
+  float dt=ns(vec2(p.z*33.+p.x*9.,p.y*33.+p.x*21.)),mud=M*clamp(.74*smoothstep(h+.07,h-.24,y)*(.55+.6*gr)+.80*smoothstep(.74,.84,dt)*smoothstep(h+.48,h,y),0.,1.);
+  float al=1.-(1.-film)*(1.-mud);return vec4(mix(vec3(.37,.335,.28)*(.82+.36*gr),vec3(.30,.225,.15)*(.68+.6*gr),mud/max(al,.001)),clamp(al,0.,.92));}
 void main(){
   if(rf>.5&&w.y<.1)discard; // 反射用の描画では路面より下を捨てる
   if(g<-1.5){gl_FragColor=vec4(.5,.54,.66,1.);return;}
@@ -2697,7 +2710,7 @@ function glLost(e){ // 描画が止まったら、軽い設定にして開き直
 }
 const ssGet=k=>{try{return sessionStorage.getItem(k);}catch(e){return null;}},ssSet=(k,v)=>{try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v);}catch(e){}};
 if(cv.addEventListener)cv.addEventListener("webglcontextlost",glLost,false);
-addEventListener("pagehide",()=>{if(!glDead)lsSet("touge-cab-try",null);});
+addEventListener("pagehide",()=>{if(state!=="menu")gxSave(true);if(!glDead)lsSet("touge-cab-try",null);});
 function lostNote(){const t=ssGet("touge-lost");if(!t)return;ssSet("touge-lost",null);const el=document.createElement("div");el.className="lostnote";el.setAttribute("role","status");el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),9000);}
 // ---------- 動く部分と描画 ----------
 const ckSt={},mirOK=()=>cabLv===2&&players===1&&!(isPhone()&&gfx.refl<2);
@@ -4747,7 +4760,7 @@ function rollWeather(){
   C.night=time==="night"?1:0;C.dusk=time==="dusk"?1:0;C.rain=sky==="rain"?1:0;C.snowfall=sky==="snow";C.changed=true;
 }
 let dynamicAI=false;try{dynamicAI=localStorage.getItem("touge-dyn")==="1";}catch(e){}
-function reset(){if(!(state==="menu"&&CARP()))ownFix();paintSync();
+function reset(){if(puShow()){paintSync();if(NET.on)netSel();return;}if(!(state==="menu"&&CARP()))ownFix();paintSync();
   if(OW&&COURSES[course].ow){OW.reset();gxDress(cars);return;}
   // プレイヤーの最高速に近い6車種を選び、均等に割り当てる
   if(NET.S){cars=netCars();time=0;smoke=[];initDopa();return;}
@@ -4822,12 +4835,12 @@ const gpLine=()=>!gp?"":gp.ta?"タイムアタック":gp.vs?`VS　第${gp.n}戦`
 const gpHead=()=>gp.ta?"タイムアタック":gp.vs?"VS":CUPS[gp.cup][0]+"カップ";
 function taOn(){if(!taKeep)taKeep={cpu,dopa};cpu=dopa=false;}
 function taOff(){if(taKeep){cpu=taKeep.cpu;dopa=taKeep.dopa;taKeep=null;}ghost=ghostCar=rec_=null;goQuick=false;}
-const backOf=p=>({trade:"room",used:US.from,garage:gar.from,account:"title",roul:"top",login:"top",look:"top",top:"title",multi:"top",mode:link==="solo"?"top":link==="split"?"multi":"room",players:"mode",pads:padsFrom,car:NET.on&&!NET.host?"room":link==="split"?"players":"mode",power:"car",options:"power",cup:"options",course:"cup",lan:"multi",join:"lan",manual:"room",gfxask:"title",gfx:gfxFrom})[p]||"title";
+const backOf=p=>({gas:PU.from,trade:"room",used:US.from,garage:gar.from,account:"title",roul:"top",login:"top",look:"top",top:"title",multi:"top",mode:link==="solo"?"top":link==="split"?"multi":"room",players:"mode",pads:padsFrom,car:NET.on&&!NET.host?"room":link==="split"?"players":"mode",power:"car",options:"power",cup:"options",course:"cup",lan:"multi",join:"lan",manual:"room",gfxask:"title",gfx:gfxFrom})[p]||"title";
 let padsFrom="top";
 function launch(){if(NET.on)netStart(false);else load(go);}
-function menuAt(p){closeOverlay();held="ok";state="menu";$("menu").style.display="flex";page=p;cursor=-1;setup();}
+function menuAt(p){if(p!=="garage")PU.on=false;closeOverlay();held="ok";state="menu";$("menu").style.display="flex";page=p;cursor=-1;setup();}
 function startCourse(ci){ // VS・タイムアタック：選んだ1コースを始める
-  if(loading&&!loading.boot)return;const l=CUPS[cup][1],idx=l.indexOf(ci);
+  if(loading&&!loading.boot)return;if(puAsk(()=>startCourse(ci),"course"))return;const l=CUPS[cup][1],idx=l.indexOf(ci);
   if(mode==="ta"){taOn();gp={cup,idx,pts:[],ta:true,n:1};}
   else{gp=vsKeep||{pts:Array(24).fill(0),vs:true,n:0};vsKeep=null;gp.cup=cup;gp.idx=idx;gp.n++;}
   course=ci;const r=randomWx;if(mode==="ta")randomWx=false;rollWeather();randomWx=r;launch();
@@ -4875,7 +4888,7 @@ const drawn=()=>ghostCar&&gp&&gp.ta&&state!=="intro"&&Math.hypot(ghostCar.x-cars
 const coursePage=head=>`${head(CUPS[cup][0]+"カップ")}<div class="crs2"><div class="crs">${CUPS[cup][1].map((c,n)=>{const r=mode==="ta"?taGet(c)[0]:null;return act(`${outline(c)}<span><small>${COURSES[c].fin||COURSES[c].last?"FINAL":n+1}</small><b>${COURSES[c].name}</b>${mode==="ta"?`<em>${r?`ベスト ${fmt(r.t)}　${CARS[r.car].name}`:"記録なし"}</em>`:""}</span>`,()=>startCourse(c),"crb",`data-crs="${c}" ${course===c?"data-first":""}`);}).join("")}</div>${pvBox()}</div>`;
 // ---------- LAN対戦 ----------
 // 端末どうしをWebRTCで直接つなぐ。相手を見つけるときだけ、部屋番号の受付サーバーか手渡しのコードを使う
-const NVER=13,NMAX=8;
+const NVER=14,NMAX=8;
 const NET={on:false,host:false,id:0,peers:new Map(),list:[],room:"",S:null,goAt:0,off:0,rtt:1e9,msg:"",busy:"",cfg:"",seen:new Set(),acc:0,acc2:0,sig:"wss://0.peerjs.com/peerjs",mqu:"wss://broker.emqx.io:8084/mqtt",mic:null,diag:"",fail:false};
 let myName="";try{myName=(localStorage.getItem("touge-name")||"").slice(0,10);}catch(e){}if(!myName)myName="ドライバー"+(Math.random()*90+10|0);
 let joinCode="",wake=null;
@@ -5027,13 +5040,13 @@ let keepK=null,keepD=null;
 addEventListener("pagehide",()=>{if(NET.on)for(const p of NET.peers.values())nSend(p,{t:"bye"});});
 // ---------- 名簿 ----------
 const mySel=()=>({name:cleanName(myName),ow:ownL(),pv:carTag(own(sel[0].car)?sel[0].car:ownL()[0]||0),car:own(sel[0].car)?sel[0].car:ownL()[0]||0,color:sel[0].color,fin:sel[0].fin,rgb:myCol[0],kit:gxKit(own(sel[0].car)?sel[0].car:ownL()[0]||0),dt:dirtOf(own(sel[0].car)?sel[0].car:ownL()[0]||0)});
-function okSel(q,id){const o=q&&typeof q==="object"?q:{},n=(v,m)=>Number.isInteger(v)&&v>=0&&v<m?v:0;return{id,name:cleanName(o.name),car:n(o.car,CARS.length),color:o.color>=36?60:n(o.color,PAINT.length),fin:n(o.fin,FINISH.length),rgb:/^#[0-9a-f]{6}$/i.test(o.rgb)?o.rgb:"#ff4d6d",kit:okKit(o.kit),dt:typeof o.dt==="number"&&o.dt>0?Math.min(1,o.dt):0,ow:(Array.isArray(o.ow)?o.ow:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<CARS.length).slice(0,400),pv:o.pv?String(o.pv).replace(/[<>&"'\u0000-\u001f]/g,"").slice(0,40):""};}
+function okSel(q,id){const o=q&&typeof q==="object"?q:{},n=(v,m)=>Number.isInteger(v)&&v>=0&&v<m?v:0;return{id,name:cleanName(o.name),car:n(o.car,CARS.length),color:o.color>=36?60:n(o.color,PAINT.length),fin:n(o.fin,FINISH.length),rgb:/^#[0-9a-f]{6}$/i.test(o.rgb)?o.rgb:"#ff4d6d",kit:okKit(o.kit),dt:typeof o.dt==="number"&&o.dt>0?Math.min(31.98,o.dt):0,ow:(Array.isArray(o.ow)?o.ow:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<CARS.length).slice(0,400),pv:o.pv?String(o.pv).replace(/[<>&"'\u0000-\u001f]/g,"").slice(0,40):""};}
 const nPaint={};
 function takeList(l){for(const q of NET.list||[])if(!l.some(a=>a.id===q.id))setTimeout(()=>trGone(q.id),0);NET.list=l;for(const q of l){if(q.color>=36&&nPaint[q.id]!==q.rgb){nPaint[q.id]=q.rgb;setPaint(40+q.id,hex3(q.rgb));}q.col=(q.color>=36?40+q.id:q.color)+64*q.fin;}}
 function roster(){takeList([okSel(mySel(),0),...[...NET.peers.values()].filter(p=>p.sel).map(p=>okSel(p.sel,p.id))].sort((a,b)=>a.id-b.id));nAll({t:"list",list:NET.list,cfg:NET.cfg,run:!!NET.S});roomPage();}
 function roomPage(){if(state==="menu"&&(page==="room"||page==="manual"||page==="trade"))setup();}
 function netSel(){if(!NET.on)return;if(NET.host)roster();else nAll({t:"sel",me:mySel()});}
-function netCfg(){if(!NET.on||!NET.host)return;const t=state==="menu"&&page!=="room"&&page!=="manual"&&page!=="trade"?`${MODES[mode][0]}　${CLASSES[klass].name}${["cup","course"].includes(page)?"　"+CUPS[cup][0]+"カップ":""}`:"";if(t!==NET.cfg){NET.cfg=t;nAll({t:"list",list:NET.list,cfg:t,run:!!NET.S});}}
+function netCfg(){if(!NET.on||!NET.host||PU.on)return;const t=state==="menu"&&page!=="room"&&page!=="manual"&&page!=="trade"?`${MODES[mode][0]}　${CLASSES[klass].name}${["cup","course"].includes(page)?"　"+CUPS[cup][0]+"カップ":""}`:"";if(t!==NET.cfg){NET.cfg=t;nAll({t:"list",list:NET.list,cfg:t,run:!!NET.S});}}
 // ---------- レースの開始をそろえる ----------
 function netStart(ow){
   if(!NET.host)return;const C=COURSES[course],L=NET.list,hum=L.length,tot=ow?hum:cpu?Math.max(field,hum):hum,ref=L.reduce((t,q)=>t+CARS[q.car].top,0)/hum,pool=CARS.map((_,i)=>i).filter(i=>!isLim(i)).sort((a,b)=>Math.abs(CARS[a].top-ref)-Math.abs(CARS[b].top-ref)).slice(0,6);
@@ -5108,7 +5121,7 @@ function netTick(dt){
 }
 function packMe(){
   const c=cars[0],b=new ArrayBuffer(58),v=new DataView(b);let i=0;const u8=n=>{v.setUint8(i,Math.max(0,Math.min(255,n|0)));i++;},i8=n=>{v.setInt8(i,Math.max(-127,Math.min(127,Math.round(n))));i++;},i16=n=>{v.setInt16(i,Math.max(-32767,Math.min(32767,Math.round(n))));i+=2;},f=n=>{v.setFloat32(i,n);i+=4;};
-  u8(1);u8(NET.id);f(time);f(c.x);f(c.z);f(c.prog);f(OW?c.oy||0:0);f(c.done||0);i16(Math.atan2(Math.sin(c.a),Math.cos(c.a))*1e4);i16(c.v*100);i16(c.vx*100);i16(c.vz*100);i16(c.r*1e3);i16((c.og||0)*1e3);i16((c.air||0)*100);i8(c.st*100);i8(c.roll*400);i8(c.pitch*400);i8(c.br);u8(c.skid*255);u8((c.braking&&c.v>.5?1:0)|(c.handOn?2:0));i16(c.idx);return b;
+  u8(1);u8(NET.id);f(time);f(c.x);f(c.z);f(c.prog);f(OW?c.oy||0:0);f(c.done||0);i16(Math.atan2(Math.sin(c.a),Math.cos(c.a))*1e4);i16(c.v*100);i16(c.vx*100);i16(c.vz*100);i16(c.r*1e3);i16((c.og||0)*1e3);i16((c.air||0)*100);i8(c.st*100);i8(c.roll*400);i8(c.pitch*400);i8(c.br);u8(c.skid*255);u8((c.braking&&c.v>.5?1:0)|(c.handOn?2:0)|(c.ret?4:0));i16(c.idx);return b;
 }
 function packCpu(){const L=cars.filter(c=>!c.human);if(!L.length)return null;const b=new ArrayBuffer(6+L.length*13),v=new DataView(b);v.setUint8(0,2);v.setUint8(1,L.length);v.setFloat32(2,time);L.forEach((c,k)=>{const i=6+k*13;v.setUint8(i,c.nid);v.setFloat32(i+1,c.prog);v.setInt16(i+5,Math.round(c.v*100));v.setInt8(i+7,c.br);v.setUint8(i+8,(c.cbr>0?128:0)|Math.round(Math.min(1,c.skid)*127));v.setFloat32(i+9,c.done||0);});return b;}
 function netPacket(b,p){
@@ -5117,7 +5130,7 @@ function netPacket(b,p){
     const t=f();if(t<c.pt_)if(c.pt_-t<5)return;c.pt_=t;const n={x:f(),z:f(),prog:f(),y:f(),done:f(),a:h(1e4),v:h(100),vx:h(100),vz:h(100),r:h(1e3),og:h(1e3),air:h(100),st:q(100),roll:q(400),pitch:q(400),br:q(1)};n.skid=v.getUint8(i++)/255;n.fl=v.getUint8(i++);n.idx=h(1);
     const far=[...NET.peers.values()].some(q=>q.relay),lag=Math.max(0,Math.min(far?.45:.25,(NET.goAt?(nNow()-NET.goAt)/1000:time)-t)),w=n.a+n.r*lag/2-n.a,cs=Math.cos(w),sn=Math.sin(w),vx=n.vx*cs+n.vz*sn,vz=n.vz*cs-n.vx*sn;n.x+=vx*lag;n.z+=vz*lag;n.a+=n.r*lag;n.vx=vx;n.vz=vz;n.age=0;
     if(c.n&&!c.hid&&Math.hypot(c.x-n.x,c.z-n.z)<14){c.ex=c.x-n.x;c.ez=c.z-n.z;c.ea=Math.atan2(Math.sin(c.a-n.a),Math.cos(c.a-n.a));}else{c.ex=c.ez=c.ea=0;c.py=undefined;c.oy=n.y;c.og=n.og;}
-    c.hid=false;c.n=n;c.done=n.done>0?n.done:0;}
+    c.hid=false;c.n=n;c.done=n.done>0?n.done:0;c.ret=n.fl&4?1:0;}
   else if(k===2&&!NET.host){const L=v.getUint8(1),t=v.getFloat32(2);if(b.byteLength<6+L*13||t<(NET.ct??-1)&&NET.ct-t<5)return;NET.ct=t;const lag=Math.max(0,Math.min(.25,time-t));
     for(let j=0;j<L;j++){const i=6+j*13,c=cars.find(q=>q.nid===v.getUint8(i));if(!c||c.human)continue;const pr=v.getFloat32(i+1);if(!isFinite(pr))continue;c.nv=v.getInt16(i+5)/100;const br=v.getInt8(i+7);c.br=c.fork=br>=-1&&br<branches.length?br:-1;const s=v.getUint8(i+8);c.nsk=(s&127)/127;c.nbr=s>127;const d=v.getFloat32(i+9);c.done=d>0?d:0;c.pe=pr+c.nv*lag/segLen(mod(Math.floor(pr)))-c.prog;if(Math.abs(c.pe)>30){c.prog+=c.pe;c.idx=mod(Math.floor(c.prog))+c.prog-Math.floor(c.prog);c.pe=0;}}}
 }
@@ -5132,18 +5145,18 @@ function netCar(c,dt){
 }
 function netEnd(){ // 全員ゴール、または最初のゴールから90秒で終了
   const H_=cars.filter(c=>c.human),d=H_.filter(c=>c.done);if(!d.length||state==="result")return;
-  const t0=Math.min(...d.map(c=>c.done)),all=d.length===H_.length,late=all?Math.max(...d.map(c=>c.done))+1.2:t0+90;if(time<late)return;
+  const t0=Math.min(...d.filter(c=>!c.ret).map(c=>c.done)),all=d.length===H_.length,late=all?Math.max(...d.map(c=>c.done))+1.2:t0+90;if(time<late)return;
   const R=cars.slice().sort((a,b)=>rankOf(a)-rankOf(b)),T=cars.length>12?POINTS24:POINTS;R.forEach((c,i)=>{gp.pts[pk(c)]=(gp.pts[pk(c)]||0)+(T[i]||0);});
-  NET.res={t:"res",k:NET.S.k,r:R.map(c=>[c.nid,gp.pts[c.nid],c.done||0])};nAll(NET.res);netRes();
+  NET.res={t:"res",k:NET.S.k,r:R.map(c=>[c.nid,gp.pts[c.nid],c.done||0,c.ret?1:0])};nAll(NET.res);netRes();
 }
-function netRes(){if(!cars||!gp||!Array.isArray(NET.res.r))return;const gk=NET.S&&NET.S.k;NET.res.r.forEach(([id,p,d],i)=>{gp.pts[id]=+p||0;const c=cars.find(c=>c.nid===id);if(c){c.fr=i+1;if(d)c.done=+d;}});if(gxNetK!==gk){gxNetK=gk;const m=cars.find(c=>c.nid===NET.id);if(m)gxAward([[m.type,m.fr||rankOf(m),m]],cars.length);}loading=null;$("load").className="off";$("menu").style.display="none";state="result";results();}
+function netRes(){if(!cars||!gp||!Array.isArray(NET.res.r))return;const gk=NET.S&&NET.S.k;NET.res.r.forEach(([id,p,d,x],i)=>{gp.pts[id]=+p||0;const c=cars.find(c=>c.nid===id);if(c){c.fr=i+1;if(d)c.done=+d;c.ret=x?1:0;}});if(gxNetK!==gk){gxNetK=gk;const m=cars.find(c=>c.nid===NET.id);if(m)gxAward([[m.type,m.fr||rankOf(m),m]],cars.length);}loading=null;$("load").className="off";$("menu").style.display="none";state="result";results();}
 // ---------- 画面の表示 ----------
 function netTags(mat,me,x,y,vw,vh){ // 相手の名前を車の上に出す
   const s=Math.max(.7,Math.min(vh/600,vw/620));for(const c of cars){if(!c.net||!c.human||c.hid)continue;const d=Math.hypot(c.x-me.x,c.z-me.z);if(d>(OW?260:160))continue;const p=[c.x,yOf(c)+1.75,c.z],q=[0,1,3].map(r=>mat[r]*p[0]+mat[4+r]*p[1]+mat[8+r]*p[2]+mat[12+r]);if(q[2]<1)continue;
     const X=x+(q[0]/q[2]*.5+.5)*vw,Y=y+(.5-q[1]/q[2]*.5)*vh,z=Math.max(11,17-d*.05)*s;if(X<x||X>x+vw||Y<y)continue;hc.globalAlpha=Math.min(1,Math.max(.35,1.3-d/160));hc.font=`700 ${z}px "Hiragino Sans","Yu Gothic UI",sans-serif`;const w=hc.measureText(c.name).width+z*1.1;hc.fillStyle="#0c0e11b0";hc.fillRect(X-w/2,Y-z*1.9,w,z*1.5);hc.fillStyle=rgb(colors[c.col]);hc.fillRect(X-w/2,Y-z*.4,w,z*.18);rt(c.name,X,Y-z*1.12,z,"#fff","center",700);hc.globalAlpha=1;}
 }
 function netHud(me,x,y,vw,vh){
-  const s=Math.max(.7,Math.min(vh/600,vw/620)),t=state==="count"&&!NET.goAt?"全員の読み込みを待っています":me.done&&!OW?(()=>{const d=cars.filter(c=>c.human&&c.done).map(c=>c.done);return cars.some(c=>c.human&&!c.done)?`ほかの人のゴールを待っています　あと${Math.max(0,Math.ceil(Math.min(...d)+90-time))}秒`:"";})():"";
+  const s=Math.max(.7,Math.min(vh/600,vw/620)),t=state==="count"&&!NET.goAt?"全員の読み込みを待っています":me.done&&!OW?(()=>{const d=cars.filter(c=>c.human&&c.done&&!c.ret).map(c=>c.done);return cars.some(c=>c.human&&!c.done)?`ほかの人のゴールを待っています${d.length?`　あと${Math.max(0,Math.ceil(Math.min(...d)+90-time))}秒`:""}`:"";})():"";
   if(t)rt(t,x+vw/2,y+vh*.42,20*s,"#fff","center",700);
 }
 // ---------- 画面：ロビー ----------
@@ -5157,7 +5170,7 @@ function netPage(pg,head){
     return head("部屋に入る")+`<div class="join"><div><div class="code">${[0,1,2,3,4].map(i=>`<i>${esc(joinCode[i]||"")}</i>`).join("")}</div>${NET.busy?`<p class="nmsg" role="status">${NET.busy}</p>`:msg||"<p>ホストの画面に出ている5けたの番号を入れてください。</p>"}${NET.fail&&!NET.busy?act("マイクを許可してもう一度つなぐ<small>端末どうしが見つけやすくなります。録音はせず、つながったら止めます</small>",async()=>{if(await micOn())netJoin(joinCode);},"opt")+act("番号を入れ直す",()=>{joinCode="";NET.fail=false;NET.msg=NET.diag="";setup();},"chip"):""}<label class="ta"><span>ネットなしのとき：ホストの招待コードを貼り付け</span><textarea id="ninv" rows="2" spellcheck="false" autocomplete="off"></textarea></label>${act("招待コードで入る",()=>{const t=$("ninv").value;if(t.trim())takeInvite(t);},"chip")}</div><div class="pad10">${"123456789".split("").map(k).join("")}${act("消す",()=>joinKey("x"),"key")}${k("0")}${act("入る",()=>joinKey("ok"),"key ok")}</div></div>`;}
   if(pg==="room"){const u=webUrl(),L=NET.list;
     const side=NET.host?(NET.sigSt==="ok"?`<small>部屋番号</small><strong class="num">${NET.room}</strong>${u?`${qrTag(u+"#room="+NET.room)}<p>スマホのカメラで読み取ると、そのまま入れます</p>`:"<p>ほかの端末で「部屋に入る」を選び、この番号を入れてください</p>"}`:NET.sigSt==="ng"?`<small>部屋番号を出せません</small><p>インターネットにつながらないようです。下の「ネットなしで招待」を使えます。</p>`:"<small>部屋番号を用意しています…</small>"):`<small>ホストの選択</small><p class="big">${NET.hostRun?"レース中です。終わるとここに戻ります":NET.cfg||"ホストがモードを選ぶのを待っています"}</p>${NET.path?`<p>接続：${NET.path}　応答 ${Math.max(1,Math.round(NET.rtt))}ms</p>`:""}`;
-    return head("ロビー")+`<div class="room"><div class="mem">${L.map(q=>`<div class="rk${q.id===NET.id?" me":""}"><u style="background:${rgb(colors[q.col])}"></u><span>${q.name}<small>${CARS[q.car].name}</small>${q.pv?`<small class="hs">${q.pv}</small>`:""}</span><strong>${q.id===0?"ホスト":""}</strong></div>`).join("")}<p>${L.length}人 / 最大${NMAX}人</p></div><div class="side">${side}</div></div>${msg}<div class="rbtn">${NET.host?act("モード選択へ",()=>{NET.msg="";goPage("mode");},"go","data-first")+act("ネットなしで招待",()=>{NET.msg="";goPage("manual");if(!NET.inv)invite();},"opt")+(NET.fail?act("マイクを許可してつながりやすくする",async()=>{if(await micOn()){NET.fail=false;NET.diag="";NET.msg="準備できました。相手にもう一度入ってもらってください。";setup();}},"opt"):""):act("車と色を選ぶ",()=>{carP=0;goPage("car");},"go","data-first")}${L.length>1?act(`<span>車をトレード<small>　${TRK} Key</small></span>`,()=>{TR.msg="";goPage("trade");},"opt"):""}</div>`;}
+    return head("ロビー")+`<div class="room"><div class="mem">${L.map(q=>`<div class="rk${q.id===NET.id?" me":""}"><u style="background:${rgb(colors[q.col])}"></u><span>${q.name}<small>${CARS[q.car].name}</small>${q.pv?`<small class="hs">${q.pv}</small>`:""}</span><strong>${q.id===0?"ホスト":""}</strong></div>`).join("")}<p>${L.length}人 / 最大${NMAX}人</p></div><div class="side">${side}</div></div>${msg}<div class="rbtn">${NET.host?act("モード選択へ",()=>{NET.msg="";goPage("mode");},"go","data-first")+act("ネットなしで招待",()=>{NET.msg="";goPage("manual");if(!NET.inv)invite();},"opt")+(NET.fail?act("マイクを許可してつながりやすくする",async()=>{if(await micOn()){NET.fail=false;NET.diag="";NET.msg="準備できました。相手にもう一度入ってもらってください。";setup();}},"opt"):""):act("車と色を選ぶ",()=>{carP=0;goPage("car");},"go","data-first")}${L.length>1?act(`<span>車をトレード<small>　${TRK} Key</small></span>`,()=>{TR.msg="";goPage("trade");},"opt"):""}${puRoom()}</div>`;}
   const u=webUrl(),code=NET.host?NET.invC:NET.repC,full=code?(u?u+"#"+(NET.host?"i":"a")+"="+code:code):"";
   return head("ネットなしでつなぐ")+`<div class="man"><div>${NET.host?`<b>1. 招待コードを相手に渡す</b><p>${u?"QRコードをスマホのカメラで読み取ってもらうか、":""}コピーして送ってください。1人につき1つです。</p>`:`<b>返事コードをホストに渡す</b><p>${u?"ホストのスマホで読み取ってもらうか、":""}コピーして送ってください。ホストが受け取ると自動でつながります。</p>`}<textarea id="ncode" readonly rows="3" spellcheck="false">${full||"コードを作っています…"}</textarea>${act("コピー",()=>copyText(full),"chip",NET.host?"":"data-first")}${NET.host?`<b>2. 相手の返事コードを貼り付ける</b><textarea id="nrep" rows="3" spellcheck="false" autocomplete="off"></textarea>${act("つなぐ",()=>{const t=$("nrep").value;if(t.trim())takeReply(t);},"go","data-first")}`:""}${msg}</div>${full?qrTag(full):""}</div>`;
 }
@@ -5319,6 +5332,7 @@ const HUES=["#2fbf5b","#2c8cff","#e0262b","#8a5cff","#e8a11a","#59c7e8","#c840d8
 function act(label,fn,cls="",attr=""){acts.push(fn);return `<button class="${cls}" data-act="${acts.length-1}" ${attr}>${label}</button>`;}
 function goPage(p){editing=false;page=p;cursor=-1;setup();}
 function back(){
+  if(puShow()&&!bind_){puBack();return;}if(page==="gas"&&PU.from==="result"){puBack();return;}
   if(bind_){bind_=null;setup();return;}
   if(page==="car"&&carP>0){carP--;goPage("car");}
   else if(page!=="title"){if(page==="join"&&NET.on)netClose();if((page==="room"||page==="manual")&&NET.on&&!(NET.host&&page==="manual")){netLeave("");return;}if(page==="lan"){NET.msg="";link="solo";}if(page==="room")netClose();if(page==="mode"||page==="cup")vsKeep=null;goPage(backOf(page));}
@@ -5360,6 +5374,7 @@ function setup(){
   }else if(page==="garage"){h=garagePage(head);foot="<span><kbd>A</kbd>決定</span><span><kbd>B</kbd>戻る</span><span><kbd>LB</kbd><kbd>RB</kbd>車を切り替え</span>";if(page==="garage")foot+="<span><kbd>G</kbd><kbd>R2</kbd>吹かす</span>";
   }else if(page==="trade"){h=NET.on?tradePage(head):"";
   }else if(page==="login"){h=loginPage(head);
+  }else if(page==="gas"){h=gasPage(head);
   }else if(page==="roul"){h=head("ルーレット")+rlBody();
   }else if(page==="look"){h=lookPage(head);
   }else if(page==="account"){h=accountPage(head);
@@ -5575,20 +5590,20 @@ let keyArm=-1;
 function lockBox(t){ // まだ開けていない車に出す
   if(isLim(t))return`<div class="lock"><div><small>鍵では開けられません</small><b class="limt">ルーレット限定車</b><small>通常盤 ${RLT.n.find(r=>r[0]==="lim")[2]}%　豪華盤 ${RLT.d.find(r=>r[0]==="lim")[2]}%</small></div>${act("ルーレットを見る",rlOpen,"go","data-first")}<p class="fine">${CARS[t].lim.sub?`${famOf(t)}を手に入れると、ガレージで切り替えられます。`:"グランプリかVSのレースを終えると、1回まわせます。"}</p></div>`;
   const tk=tkL(),tq=tk.find(q=>q.id===TK.id),k0=carKey(t),k=tq?tkPr(k0,tq.p):k0,b=keyBal(),lack=k-b,arm=keyArm===t;
-  return`<div class="lock"><div><small>新車価格の目安 約${gxYen(carMan(t))}万円</small><b>${tq?`<s>${k0}</s>`:""}${k}<i>Key</i></b><small>持っている鍵 ${b} Key</small></div>${tk.length?`<section class="tks">${[...new Set(tk.map(q=>q.p))].map(p=>{const A=tk.filter(q=>q.p===p),on=!!tq&&tq.p===p;return act(`${p}%割引券${on?"を使う":""}<b>${A.length}枚</b>`,()=>{TK.id=on?"":A[0].id;keyArm=-1;setup();},"chip",`aria-pressed="${on}"`);}).join("")}</section>`:""}${act(lack>0?`あと ${lack} Key で開けられます`:arm?"もう一度押して開ける":`${k} Key で開ける`,()=>{if(lack>0)return;if(!arm){keyArm=t;setup();return;}keyArm=-1;unlockCar(t,tq);TK.id="";savePaint();reset();setup();sfx("click");},"go"+(lack>0?" off":""),"data-first")}${usLink(t,page)}<p class="fine">${lack>0?`レースに出ると順位に応じて鍵がもらえます。1位は25 Key。`:"開けた車は、ずっと使えます。"}</p></div>`;}
+  return`<div class="lock"><div><small>新車価格の目安 約${gxYen(carMan(t))}万円</small><b>${tq?`<s>${k0}</s>`:""}${k}<i>Key</i></b><small>持っている鍵 ${b} Key</small></div>${tk.length?`<section class="tks">${[...new Set(tk.map(q=>q.p))].map(p=>{const A=tk.filter(q=>q.p===p),on=!!tq&&tq.p===p;return act(`${p}%割引券${on?"を使う":""}<b>${A.length}枚</b>`,()=>{TK.id=on?"":A[0].id;keyArm=-1;setup();},"chip",`aria-pressed="${on}"`);}).join("")}</section>`:""}${act(lack>0?`あと ${lack} Key で開けられます`:arm?"もう一度押して開ける":`${k} Key で開ける`,()=>{if(lack>0)return;if(!arm){keyArm=t;setup();return;}keyArm=-1;unlockCar(t,tq);TK.id="";savePaint();reset();setup();sfx("click");},"go"+(lack>0?" off":""),"data-first")}${PU.on?"":usLink(t,page)}<p class="fine">${lack>0?`レースに出ると順位に応じて鍵がもらえます。1位は25 Key。`:"開けた車は、ずっと使えます。"}</p></div>`;}
 // ---------- LANでのトレード ----------
 const TR={to:-1,g:-1,w:-1,out:null,inn:null,msg:""};
-const trCar=t=>t<0?null:{n:CARS[t].name,p:[...hist(t),cleanName(myName||AC.name)].slice(-8),o:[...Object.keys(GD.o[CARS[t].name]||{}).filter(k=>!/^(kt|pl|gr)/.test(k)),...(gxEq(t).kt?["kt"+gxEq(t).kt]:[]),...(paintOf(t)[1]>7?["pl"+(paintOf(t)[1]-7)]:[])],s:gxEq(t),w:wearOf(t),c:paintOf(t)};
+const trCar=t=>t<0?null:{n:CARS[t].name,p:[...hist(t),cleanName(myName||AC.name)].slice(-8),o:[...Object.keys(GD.o[CARS[t].name]||{}).filter(k=>!/^(kt|pl|gr)/.test(k)),...(gxEq(t).kt?["kt"+gxEq(t).kt]:[]),...(paintOf(t)[1]>7?["pl"+(paintOf(t)[1]-7)]:[])],s:gxEq(t),w:wearOf(t),g:(GD.c[CARS[t].name]||{}).g,c:paintOf(t)};
 const trName=id=>{const q=NET.list.find(l=>l.id===id);return q?q.name:"相手";},trOwn=id=>{const q=NET.list.find(l=>l.id===id);return q&&q.ow||[];};
 function trSend(to,m){m=Object.assign({t:"tr",to,from:NET.id},m);if(!NET.host){nAll(m);return;}const p=NET.peers.get(to);if(p)nSend(p,m);}
 function trTake(d){ // 受け取ったデータを確かめる
   if(!d||typeof d!=="object")return null;const t=gxCarT(d.n);if(t<0)return null;const G=gxClean({o:{[d.n]:Object.fromEntries((Array.isArray(d.o)?d.o:[]).slice(0,90).map(k=>[String(k),false]))},q:{[d.n]:{t:1,s:d.s}}});
-  return{t,p:(Array.isArray(d.p)?d.p:[]).slice(-8).map(cleanName),o:G.o[d.n]||{},s:(G.q[d.n]||{s:{}}).s,w:wkClean(d.w),c:okPaint(d.c)};}
+  return{t,p:(Array.isArray(d.p)?d.p:[]).slice(-8).map(cleanName),o:G.o[d.n]||{},s:(G.q[d.n]||{s:{}}).s,w:wkClean(d.w),g:puClean(d.g),c:okPaint(d.c)};}
 const trOK=(give,get)=>{ // 自分の側で成り立つか
   if(keyBal()<TRK)return"鍵が足りません。トレードには15 Keyかかります。";if(give<0&&get<0)return"渡す車か、受け取る車を選んでください。";if(give>=0&&!own(give))return"その車は持っていません。";if(get>=0&&own(get))return`${CARS[get].name}は、もう持っています。`;if(give>=0&&get<0&&ownL().length<2)return"最後の1台は渡せません。";return"";};
 function trDo(give,got){
   const n=Date.now();if(give>=0){const c=GD.c[CARS[give].name];GD.c[CARS[give].name]={t:n,o:0,p:c?c.p:[],...(c&&c.f?{f:c.f}:{})};}
-  if(got){const m=CARS[got.t].name;{const f=(GD.c[m]||{}).f;GD.c[m]={t:n,o:1,p:got.p,...(f?{f}:{}),...(got.w?{w:got.w}:{})};}const o=GD.o[m]=GD.o[m]||{};for(const k in got.o)if(o[k]===undefined)o[k]=false;GD.q[m]={t:n,s:got.s,c:got.c||facPaint(got.t)};}
+  if(got){const m=CARS[got.t].name;{const f=(GD.c[m]||{}).f;GD.c[m]={t:n,o:1,p:got.p,...(f?{f}:{}),...(got.w?{w:got.w}:{}),...puG(got)};}const o=GD.o[m]=GD.o[m]||{};for(const k in got.o)if(o[k]===undefined)o[k]=false;GD.q[m]={t:n,s:got.s,c:got.c||facPaint(got.t)};}
   keyPay(TRK);gxSave();ownFix();if(got&&got.t>=0)sel[0].car=got.t;savePaint();reset();netSel();
   TR.msg=got?`${got.p[got.p.length-1]||"相手"}さんから ${CARS[got.t].name} を受け取りました。`:`${CARS[give].name} を渡しました。`;TR.g=TR.w=-1;sfx("click");}
 function trEnd(msg){if(TR.out){clearTimeout(TR.out.tm);TR.out=null;}TR.msg=msg||"";trPage();}
@@ -5639,13 +5654,13 @@ function gxClean(d){ // 外から来たデータは、形を確かめてから�
   for(const[k,v]of Object.entries(ob(d.r)))if(/^\d{1,3}-\d$/.test(k)){let L=v;if(typeof v==="string")try{L=JSON.parse(v);}catch(e){L=null;}if(Array.isArray(L)){const q=L.filter(x=>x&&x.t>0&&isFinite(x.t)&&CARS[x.car]).slice(0,5).map(x=>({t:+x.t,car:x.car,l:(Array.isArray(x.l)?x.l:[]).filter(y=>y>0).slice(0,20).map(Number),...(x.u?{u:1}:{})}));if(q.length)G.r[k]=q;}}
   for(const[k,v]of Object.entries(ob(d.k)).slice(0,60))if(/^[a-z0-9]{6,24}$/.test(k))G.k[k]=num(v,1e8);
   for(const[k,v]of Object.entries(ob(d.x)).slice(0,4000))if(/^[a-z0-9]{6,40}$/.test(k))G.x[k]=num(v,1e6);
-  for(const[n,v]of Object.entries(ob(d.c)))if(gxCarT(n)>=0){let q=v;if(typeof v==="string")try{q=JSON.parse(v);}catch(e){q=null;}q=ob(q);G.c[n]={t:num(q.t,4e12),o:q.o?1:0,p:(Array.isArray(q.p)?q.p:[]).slice(-8).map(cleanName),...(num(q.f,1e9)?{f:num(q.f,1e9)}:{}),...(q.o&&wkClean(q.w)?{w:wkClean(q.w)}:{})};}
+  for(const[n,v]of Object.entries(ob(d.c)))if(gxCarT(n)>=0){let q=v;if(typeof v==="string")try{q=JSON.parse(v);}catch(e){q=null;}q=ob(q);G.c[n]={t:num(q.t,4e12),o:q.o?1:0,p:(Array.isArray(q.p)?q.p:[]).slice(-8).map(cleanName),...(num(q.f,1e9)?{f:num(q.f,1e9)}:{}),...(q.o&&wkClean(q.w)?{w:wkClean(q.w)}:{}),...(q.o&&puClean(q.g)?{g:puClean(q.g)}:{})};}
   for(const k in G.e)for(const n in G.e[k])if(!G.c[n])G.c[n]={t:1,o:1,p:[]}; // 鍵ができる前に走り込んだ車は、そのまま使える
   if(!G.c[STARTER])G.c[STARTER]={t:1,o:1,p:[]};
   return G;
 }
 function gxMerge(A,B){
-  for(const k in B.k||{})A.k[k]=Math.max(A.k[k]||0,B.k[k]);Object.assign(A.x,B.x||{});for(const n in B.c||{})if(!A.c[n]||B.c[n].t>A.c[n].t)A.c[n]=B.c[n]; // 2つの記録を合わせる
+  for(const k in B.k||{})A.k[k]=Math.max(A.k[k]||0,B.k[k]);Object.assign(A.x,B.x||{});for(const n in B.c||{})A.c[n]=puMrg(A.c[n],B.c[n]); // 2つの記録を合わせる
   for(const k in B.e){const a=A.e[k]=A.e[k]||{};for(const n in B.e[k])a[n]=Math.max(a[n]||0,B.e[k][n]);}
   for(const n in B.o){const a=A.o[n]=A.o[n]||{};for(const i in B.o[n])a[i]=a[i]||B.o[n][i];}
   for(const n in B.q)if(!A.q[n]||B.q[n].t>A.q[n].t)A.q[n]=B.q[n];
@@ -5666,13 +5681,13 @@ function gxPut(t,s,l){const n=CARS[t].name,q=Object.assign({},gxEq(t));if(l)q[s]
 let tuneOn=true;try{tuneOn=localStorage.getItem("ctr-tune")!=="0";}catch(e){}
 function gxTune(t,tr){const q=gxEq(t,tr),m={acc:1,top:1,grip:1,turn:1,brake:1,tb:q.tb||0,en:q.en||0,sc:q.sc||0,ex:q.ex||0,n:0};for(const k in q){const e=PT[k]&&PT[k][2][q[k]-1];if(!e)continue;for(const a in e[2]){m[a]*=e[2][a];m.n++;}}return wkTune(t,m);}
 const gxTuned=(t,tr)=>{const c=Object.assign({},CARS[t]),m=gxTune(t,tr);for(const a of["acc","top","grip","turn","brake"])c[a]*=m[a];return c;};
-function specOf(c){const S=spec(c.type),m=c.tn;if(m)for(const a of["acc","top","grip","turn","brake"])S[a]*=m[a];return S;}
+function specOf(c){const S=spec(c.type),m=c.tn;if(m)for(const a of["acc","top","grip","turn","brake"])S[a]*=m[a];if(c.pu&&!c.net&&(c.pu.f>800||c.pu.o>600)&&puOn()){const e=puEff(c.pu);S.acc*=e[0];S.top*=e[1];}return S;}
 const gxKit=(t,tr)=>{const q=gxEq(t,tr),k=KS.map(s=>q[s]||0);return k.some(Boolean)?k:null;};
 const okKit=k=>Array.isArray(k)&&k.length===KS.length&&k.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=PT[KS[i]][2].length)&&k.some(Boolean)?k.slice():null;
 let genReady=false;function gxDress(L){if(state!=="menu"&&L)for(const c of L)bodyOf(c.type); // 走る車に、装着中のパーツを反映する
   if(!L)return L;const S=NET.S,on=S?S.tu!==0:tuneOn;
   for(const c of L){const own=c.human&&(S?c.nid===NET.id:true);if(S){const q=S.cars.find(x=>x.id===c.nid);c.kit=c.human?okKit(q&&q.kit):null;}else c.kit=c.human?gxKit(c.type):null;
-    c.dt=c.human?S?(S.cars.find(x=>x.id===c.nid)||{}).dt||0:dirtOf(c.type):0;c.tn=own&&on?gxTune(c.type):null;c.inn=own?gxEq(c.type):null;}
+    c.dt=c.human?S?(S.cars.find(x=>x.id===c.nid)||{}).dt||0:dirtOf(c.type):0;c.tn=own&&on?gxTune(c.type):null;c.inn=own?gxEq(c.type):null;puInit(c);}
   if(!S&&on&&!OW){const h=L.filter(c=>c.human&&c.tn);if(h.length){const a=h.reduce((s,c)=>s+c.tn.top,0)/h.length,b=h.reduce((s,c)=>s+c.tn.acc,0)/h.length;for(const c of L)if(!c.human){c.max*=1+(a-1)*.6;c.acc*=1+(b-1)*.5;}}} // 相手も少しだけ速くなる
   return L;
 }
@@ -5681,7 +5696,7 @@ const sndC={},sndOf=c=>{const S=SND[c.type],m=c.tn;if(!m||!m.tb&&!m.en&&!m.sc&&!
 const PRIZE=[10000,7500,6000,5000,4200,3600,3100,2700,2300,2000,1800,1600];let gxLast=[],gxNetK=null;
 function gxPrize(rank,n){return Math.round((PRIZE[rank-1]||1200)*(n<2?.25:1)*([.7,.85,1,1.2,1,1.2][klass]||1)*(COURSES[course].fin||COURSES[course].last?1.5:1)/100)*100;}
 let gxBst=0,keyLast=0;function gxAward(list,n){keyLast=Math.max(...list.map(q=>keyPrize(q[1],n)));keyAdd(keyLast);rlGive();const bst=gp&&!gp.ta&&(d=>{if(!d.b)return 0;d.b--;rlSet(d);return 1;})(rlGet());gxBst=bst;gxLast=list.map(([t,rank,who])=>{const v=gxPrize(rank,n)*(bst?2:1);let x=0;if(gp&&!gp.vs&&!gp.ta&&who!==undefined&&gp.idx+1>=CUPS[gp.cup][1].length&&cars.length>1){const r=1+cars.filter(c=>c!==who&&(gp.pts[pk(c)]||0)>(gp.pts[pk(who)]||0)).length;x=[20000,12000,7000][r-1]||0;}gxEarn(t,v+x);return[t,rank,v,x,gxCr(t)];});}
-const gxPay=()=>gxLast.length?`<div class="pay">${keyLast?`<div class="ky"><small>もらった鍵</small><b>+${keyLast}<i>Key</i></b><small>合計 ${keyBal()} Key</small></div>`:""}${gxLast.map(([t,r,v,x,b],i)=>`<div><small>${gxLast.length>1?i+1+"P　":""}${r?r+"位の賞金":"完走の賞金"}${gxBst?"（2倍）":""}</small><b>+${gxYen(v+x)}<i>${gxUnit(t)}</i></b><small>${x?`カップ入賞 ${gxYen(x)} を含む　`:""}残高 ${gxYen(b)}</small></div>`).join("")}</div>`:"";
+const gxPay=()=>gxLast.length?`<div class="pay">${keyLast?`<div class="ky"><small>もらった鍵</small><b>+${keyLast}<i>Key</i></b><small>合計 ${keyBal()} Key</small></div>`:""}${gxLast.map(([t,r,v,x,b],i)=>`<div><small>${gxLast.length>1?i+1+"P　":""}${r?r+"位の賞金":"完走の賞金"}${gxBst?"（2倍）":""}</small><b>+${gxYen(v+x)}<i>${gxUnit(t)}</i></b><small>${x?`カップ入賞 ${gxYen(x)} を含む　`:""}残高 ${gxYen(b)}</small></div>`).join("")}${puRow()}</div>`:"";
 // ---------- 外装：車体の表面を調べて、どの車にも合う位置に付ける ----------
 const GXW={Supra:[930,-1700],"Skyline GT-R":[1070,-1940],Blista:[1060,-1990]},GXH=(L=>L.concat(TRIMS.filter(t=>L.includes(t[0])).flatMap(t=>t[3].map(q=>q[0]))))(["Yaris","N-BOX","Ford Truck","Vento 4RQ","Kotori GT","Hako","Voyage 7","Pico","Zeph RS","Meridian SC","Tanuki","Dachs","Steinbock","Clydesdale","Vento K91","Anzu"]),gxNW={},gxKB={};
 function gxCast(p,I,ax,u,v,s){ // 軸の方向にいちばん外側の面。p=mm
@@ -5930,7 +5945,7 @@ function cloudSync(){
     gxMerge(GD,{e:{},o:{},q:{},p:null,r:gxClean({r:cldRec()}).r});const had=JSON.stringify(GD);gxMerge(GD,R);const chg=JSON.stringify(GD)!==had;gxSave(true);if(chg){gxApply();if(state==="menu"&&!["garage","used"].includes(page))reset();acPage();}
     const P={};for(const d in GD.e)for(const n in GD.e[d])if((R.e[d]||{})[n]!==GD.e[d][n])P[`e/${d}/${fk(n)}`]=GD.e[d][n];
     for(const n in GD.o)for(const i in GD.o[n])if((R.o[n]||{})[i]===undefined)P[`o/${fk(n)}/${i}`]=!!GD.o[n][i];
-    for(const d in GD.k)if(R.k[d]!==GD.k[d])P[`k/${d}`]=GD.k[d];for(const i in GD.x)if(R.x[i]===undefined)P[`x/${i}`]=GD.x[i];for(const n in GD.c)if(!R.c[n]||R.c[n].t<GD.c[n].t)P[`c/${fk(n)}`]=JSON.stringify(GD.c[n]);
+    for(const d in GD.k)if(R.k[d]!==GD.k[d])P[`k/${d}`]=GD.k[d];for(const i in GD.x)if(R.x[i]===undefined)P[`x/${i}`]=GD.x[i];for(const n in GD.c)if(!R.c[n]||puT(R.c[n])<puT(GD.c[n])||(R.c[n].f||0)<(GD.c[n].f||0))P[`c/${fk(n)}`]=JSON.stringify(GD.c[n]);
     for(const n in GD.q)if(!R.q[n]||R.q[n].t<GD.q[n].t)P[`q/${fk(n)}`]=JSON.stringify(GD.q[n]);
     if(GD.p&&(!R.p||R.p.t<GD.p.t))P.p=JSON.stringify(GD.p);for(const k in GD.r){const s=JSON.stringify(GD.r[k]);if(s!==JSON.stringify(R.r[k]||0))P[`r/${k}`]=s;}
     if(Object.keys(P).length){r=await fetch(url,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(P)}).catch(()=>{throw"net";});if(!r.ok)throw r.status===401||r.status===403?"rule":"net";}
@@ -5960,9 +5975,9 @@ const gxOn=()=>(page==="garage"||page==="used")&&state==="menu",gxCab=()=>gxOn()
 function gxEff(e){const n={acc:"加速",top:"最高速",grip:"グリップ",turn:"旋回",brake:"制動"},a=Object.entries(e).map(([k,v])=>`${n[k]} ${v>=1?"+":"−"}${Math.abs(v*100-100).toFixed(1).replace(/\.0$/,"")}%`);return a.join("　");}
 const paintBox=q=>`<div class="paintbox"><p><b>${q.color>=60?"自由な色":PAINT[q.color][0]}</b><small>${FINISH[q.fin]}</small><small class="pc">${CARS[q.car].name} の色</small></p><div class="sws f${q.fin}">${PAINT.map((p,j)=>act("",()=>{q.color=j;savePaint();reset();setup();},"sw",`aria-label="${p[0]}" title="${p[0]}" aria-pressed="${q.color===j}" style="--c:rgb(${p.slice(1).map(v=>v*255|0)})"`)).join("")}${act("",()=>{pickColor(carP);reset();setup();},"sw my",`aria-label="自由な色を選ぶ" title="自由な色を選ぶ" aria-pressed="${q.color>=60}" style="--c:${myCol[carP]}"`)}</div><div class="fins">${FINISH.map((f,j)=>plHas(j)?act(f,()=>{q.fin=j;savePaint();reset();setup();},"chip"+(j>7?" plc":""),`aria-pressed="${q.fin===j}"`):"").join("")}</div></div>`;
 function garagePage(head){
-  const q=sel[carP],t=q.car,n=CARS.length,cr=gxCr(t),hasFix=own(t)&&(worn(t)||gar.fx===t),step=d=>()=>{q.car=carNext(t,d);savePaint();gar.tr=null;gar.arm="";reset();setup();},eq=gxEq(t);
+  const q=sel[carP],t=q.car,n=CARS.length,cr=gxCr(t),hasFix=own(t),step=d=>()=>{q.car=carNext(t,d);savePaint();gar.tr=null;gar.arm="";reset();setup();},eq=gxEq(t);
   if(gar.tab==="fix"&&!hasFix)gar.tab="info";if(gar.fx!==t||gar.tab!=="fix")gar.msg="";if(gar.fx!==t)gar.fx=-1;
-  let h=head("ガレージ")+`<div class="car gar"><div class="stage" id="gstage"><div class="carnav">${act("◀",step(-1),"arrow",'aria-label="前の車"')}<div><em class="mk">${symMk(t)}${mkOf(t)}</em><b${CARS[t].name.length>11?' class="lnm"':""}>${symCar(t)}${CARS[t].name}</b><small>${gxUnit(t)}　<strong>${gxYen(cr)}</strong></small>${own(t)&&hist(t).length?`<small class="hs">前の持ち主　${esc(hist(t).join(" → "))}</small>`:""}</div>${act("▶",step(1),"arrow",'aria-label="次の車"')}</div><div class="rev" id="rev" role="button" aria-label="エンジンを吹かす"><b>${touchUI()?"長押しで吹かす":"G／R2 で吹かす"}</b><i></i></div></div><aside>${own(t)?"":infoBox(t)+lockBox(t)+mkPick(t,j=>{q.car=j;keyArm=-1;savePaint();reset();setup();})+"</aside></div>"}<div class="fins gtab${hasFix?" g6":""}">${(hasFix?[...GTAB,["fix","整備"]]:GTAB).map(([k,l])=>act(l,()=>{gar.tab=k;gar.tr=null;gar.arm="";gar.yaw=0;setup();},"chip",`aria-pressed="${gar.tab===k}" ${gar.tab===k?"data-first":""}`)).join("")}</div>`;
+  let h=head(PU.on?"整備場":"ガレージ")+`<div class="car gar"><div class="stage" id="gstage"><div class="carnav">${act("◀",step(-1),"arrow",'aria-label="前の車"')}<div><em class="mk">${symMk(t)}${mkOf(t)}</em><b${CARS[t].name.length>11?' class="lnm"':""}>${symCar(t)}${CARS[t].name}</b><small>${gxUnit(t)}　<strong>${gxYen(cr)}</strong></small>${own(t)&&hist(t).length?`<small class="hs">前の持ち主　${esc(hist(t).join(" → "))}</small>`:""}</div>${act("▶",step(1),"arrow",'aria-label="次の車"')}</div><div class="rev" id="rev" role="button" aria-label="エンジンを吹かす"><b>${touchUI()?"長押しで吹かす":"G／R2 で吹かす"}</b><i></i></div></div><aside>${own(t)?"":infoBox(t)+lockBox(t)+mkPick(t,j=>{q.car=j;keyArm=-1;savePaint();reset();setup();})+"</aside></div>"}<div class="fins gtab${hasFix?" g6":""}">${(hasFix?[...GTAB,["fix","整備"]]:GTAB).map(([k,l])=>act(l,()=>{gar.tab=k;gar.tr=null;gar.arm="";gar.yaw=0;setup();},"chip",`aria-pressed="${gar.tab===k}" ${gar.tab===k?"data-first":""}`)).join("")}</div>`;
   if(!own(t))return h.slice(0,h.indexOf('<div class="fins gtab'));
   if(gar.tab==="fix")return h+fixBox(t)+"</aside></div>";
   if(gar.tab==="info")return h+upBox(t)+infoBox(t)+mkPick(t,j=>{q.car=j;savePaint();gar.tr=null;gar.arm="";reset();setup();})+statBars(upStat(t))+"</aside></div>";
@@ -6033,8 +6048,8 @@ const WKE={e:{acc:[1,.95,.90,.84],top:[1,.985,.965,.94]},m:{acc:[1,.97,.94,.90]}
 function wkClean(w){if(!w||typeof w!=="object")return null;const r={};for(const k of["d","e","m","s","b"]){const v=w[k];if(Number.isInteger(v)&&v>0&&v<4)r[k]=v;}return Object.keys(r).length?r:null;}
 const US={on:false,keep:null,from:"top",t:-1,arm:false,per:-1,L:[]};
 const usOn=()=>page==="used"&&state==="menu";
-const wearOf=t=>{if(usOn()&&US.t===t&&US.now)return US.now.w;const c=GD.c[CARS[t].name];return c&&c.o&&c.w||null;},dirtOf=t=>{const w=wearOf(t);return w&&w.d?w.d/3:0;},worn=t=>{const c=GD.c[CARS[t].name];return!!(c&&c.o&&c.w);};
-const wkWord=(k,v)=>(k==="d"?WKL.d:WKL.x)[v||0],wkCost=(k,v)=>WKC[k]*(v||0),wkAll=w=>WKS.reduce((s,k)=>s+wkCost(k,w[k]),0);
+const wearOf=t=>{if(usOn()&&US.t===t&&US.now)return US.now.w;const c=GD.c[CARS[t].name];return c&&c.o&&c.w||null;},dirtOf=t=>puDirt(t),worn=t=>{const c=GD.c[CARS[t].name];return!!(c&&c.o&&c.w);};
+const wkWord=(k,v)=>(k==="d"?WKL.d:WKL.x)[v||0],wkCost=(k,v)=>k==="d"?v?1000:0:WKC[k]*(v||0),wkAll=w=>WKS.reduce((s,k)=>s+wkCost(k,w[k]),0);
 function wkTune(t,m){const w=wearOf(t);if(!w)return m;for(const k in WKE)if(w[k])for(const a in WKE[k])m[a]*=WKE[k][a][w[k]];m.we=w.e||0;return m;}
 const wkGrid=w=>`<div class="wk">${WKS.map(k=>{const v=w&&w[k]||0;return`<div class="w${v}"><small>${WKN[k]}</small><b>${wkWord(k,v)}</b></div>`;}).join("")}</div>`;
 // ---- 品ぞろえ：6時間ごと。時刻から決めるので、通信も保存もいらない
@@ -6070,10 +6085,7 @@ const usLink=(t,from)=>{if(NET.on)return"";const u=usStock().find(q=>q.t===t);re
 // ---- ガレージの「整備」
 function wkFix(t,ks){
   const n=CARS[t].name,c=GD.c[n];if(!c||!c.w)return;const cost=ks.reduce((s,k)=>s+wkCost(k,c.w[k]),0);if(cost>gxCr(t))return;
-  const w=Object.assign({},c.w);for(const k of ks)delete w[k];const r={t:Date.now(),o:1,p:c.p||[],f:(c.f||0)+cost};if(wkClean(w))r.w=w;GD.c[n]=r;gxSave();gar.fx=t;gar.arm="";gar.msg=r.w?(ks[0]==="d"?"ぴかぴかになりました。":"直りました。"):"すべて整いました。新車と同じ性能です。";reset();setup();sfx("click");}
-function fixBox(t){
-  const w=wearOf(t)||{},cr=gxCr(t),ks=WKS.filter(k=>w[k]),all=wkAll(w),row=(id,l,s,c,ks)=>{const lack=c-cr,arm=gar.arm===id;return act(`<span>${l}<small>${s}</small></span><b>${arm?lack>0?`あと ${gxYen(lack)}`:"もう一度押して決定":gxYen(c)}</b>`,()=>{if(!arm){gar.arm=id;gar.msg="";setup();return;}if(lack<=0)wkFix(t,ks);},"opt"+(lack>0?" lack":""));};
-  return`${gar.msg?`<p class="nmsg" role="status">${gar.msg}</p>`:""}${wkGrid(w)}<div class="glist">${ks.map(k=>row("fix"+k,WKF[k],k==="d"?"見た目がきれいになります":gxEff(Object.fromEntries(Object.entries(WKE[k]).map(([a,v])=>[a,1/v[w[k]]]))),wkCost(k,w[k]),[k])).join("")}${ks.length>1?row("fixall","まとめて直す",ks.map(k=>WKN[k]).join("・"),all,ks):""}</div>${statBars(gxTuned(t))}<p class="fine">${ks.length?`直すには、${gxUnit(t)} を使います。`:""}</p>`;}
+  const w=Object.assign({},c.w);for(const k of ks)delete w[k];const r={t:Date.now(),o:1,p:c.p||[],f:(c.f||0)+cost,...puG(c)};if(wkClean(w))r.w=w;GD.c[n]=r;gxSave();gar.fx=t;gar.arm="";gar.msg=r.w?(ks[0]==="d"?"ぴかぴかになりました。":"直りました。"):"すべて整いました。新車と同じ性能です。";reset();setup();sfx("click");}
 // ---- 夜の中古車売り場
 let gxGarR=null,gxLotR=null;
 function usedLot(){
@@ -6117,7 +6129,7 @@ const grL=t=>{const f=famOf(t);return isLim(t)&&CARS[t].role===4?[]:CARS.map((_,
 const upCost=(a,b)=>grHas(b)||carKey(b)<=carKey(a)?0:Math.min(250000,Math.max(10000,Math.round((carKey(b)-carKey(a))*.4)*1000));
 function upDo(a,b){ // 車そのものが変わる。付けたパーツ・塗装・傷み・前の持ち主は引き継ぐ
   const A=CARS[a].name,B=CARS[b].name,v=upCost(a,b);if(!own(a)||own(b)||famOf(a)!==famOf(b)||gxCr(a)<v)return false;const n=Date.now(),c=GD.c[A],q=GD.q[A]||{s:{}},f=(GD.c[B]||{}).f,col=paintOf(a);
-  GD.c[A]={t:n,o:0,p:c.p||[],f:(c.f||0)+v};GD.c[B]={t:n,o:1,p:c.p||[],...(f?{f}:{}),...(c.w?{w:c.w}:{})};const o=GD.o[B]=GD.o[B]||{},oa=GD.o[A]=GD.o[A]||{};for(const k in oa)if(o[k]===undefined&&!k.startsWith("gr"))o[k]=false;for(const k in q.s)if(o[k+q.s[k]]===undefined&&!/^(kt|pl)$/.test(k))o[k+q.s[k]]=false;
+  GD.c[A]={t:n,o:0,p:c.p||[],f:(c.f||0)+v};GD.c[B]={t:n,o:1,p:c.p||[],...(f?{f}:{}),...(c.w?{w:c.w}:{}),...puG(c)};const o=GD.o[B]=GD.o[B]||{},oa=GD.o[A]=GD.o[A]||{};for(const k in oa)if(o[k]===undefined&&!k.startsWith("gr"))o[k]=false;for(const k in q.s)if(o[k+q.s[k]]===undefined&&!/^(kt|pl)$/.test(k))o[k+q.s[k]]=false;
   oa["gr"+(CARS[a].role+1)]=false;o["gr"+(CARS[b].role+1)]=false;GD.q[B]={t:n,s:Object.assign({},q.s),c:col};gxSave();for(const p of sel)if(p.car===a){p.car=b;p.pc=-1;}return true;}
 const grPv=()=>page==="garage"&&gar.tab==="info"&&/^up\d+$/.test(gar.arm)?+gar.arm.slice(2):-1;
 function upBox(t){const L=grL(t),cr=gxCr(t),pv=grPv();if(L.length<2)return isLim(t)?`<p class="fine">特別仕様の限定車なので、グレードは1つだけです。</p>`:"";
@@ -6303,6 +6315,84 @@ async function upGo(){
 const upBtn=()=>upOK()?act(UP.ready?"新しい版に切り替える":UP.busy?"アップデート中…":"アップデートを確認",upGo,"gbtn up",UP.busy?'aria-busy="true"':"")+`<p class="upm" role="status">${UP.msg||(UP.ver?`バージョン ${window.APPD||""}（${UP.ver.slice(0,6)}）`:"")}</p>`:"";
 try{const q=JSON.parse(sessionStorage.getItem("ctr-upd")||"null");sessionStorage.removeItem("ctr-upd");if(q)UP.msg=(UP.ver!==q.f?"アップデートしました。":q.t&&q.t!==UP.ver?"更新が反映されていません。もう一度押してください。":"最新版です。")+(UP.ver?`バージョン ${window.APPD||""}（${UP.ver.slice(0,6)}）`:"");}catch(e){}
 if(upOK()&&navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!UP.busy){UP.ready=true;upShow("新しい版の準備ができました。");}});
+// ========== 燃料・オイル・汚れと整備場 ==========
+// GD.c の車ごとの記録に g:{t 更新時刻, f 使った燃料, o 減ったオイル, w 水あか, m 泥} を入れる。どれも0〜1000で、記録がなければ満タン・きれい
+const PUC={f:500,o:2500,w:1000},PUR={f:1000/2.5,o:1000/7},PU={on:false,ok:0,go:null,from:"cup"};
+function puClean(g){if(!g||typeof g!=="object")return null;const n=(v,m)=>typeof v==="number"&&isFinite(v)&&v>0?Math.min(Math.round(v),m):0,t=n(g.t,4e12);if(!t)return null;const r={t};for(const k of["f","o","w","m"]){const v=n(g[k],1000);if(v)r[k]=v;}return r;}
+function puG(c){return c&&c.g?{g:c.g}:{};}
+function puMrg(a,b){ // 2つの端末の記録：持ち主などは新しいほう、燃料などは別に新しいほう、使った額は多いほう
+  if(!a)return b;const w=b.t>a.t?b:a,l=w===a?b:a,f=Math.max(a.f||0,b.f||0),r=Object.assign({},w);if(f)r.f=f;if(w.o&&l.o&&l.g&&l.g.t>Math.max(w.t,w.g?w.g.t:0)||w.o&&l.o&&l.g&&w.t===l.t&&l.g.t>(w.g?w.g.t:0))r.g=l.g;return r;}
+const puT=c=>Math.max(c.t,c.g?c.g.t:0);
+const puOf=t=>{const c=GD.c[CARS[t].name],g=c&&c.o&&c.g||{};return{f:g.f||0,o:g.o||0,w:g.w||0,m:g.m||0};};
+function puSet(t,v){const c=GD.c[CARS[t].name];if(!c||!c.o)return;c.g=puClean(Object.assign(puOf(t),v,{t:Date.now()}));}
+const puOn=()=>!!(gp&&!gp.ta&&!OW),puLeft=t=>Math.round((1000-puOf(t).f)/10),puNeed=t=>1000-puOf(t).f<PUR.f;
+// 汚れの度合い。水あかと泥の2つを1つの数にまとめて、描画と通信に使う
+const puPack=(w,m)=>w<=0&&m<=0?0:Math.floor(Math.min(1,w)*31)+Math.max(.002,Math.min(.98,m*.98)),puUn=d=>({w:Math.floor(d)/31*1000,m:(d%1)/.98*1000});
+const puDs=(t,q)=>{const w=wearOf(t),k=w&&w.d?w.d/3:0;return[Math.max(q.w/1000,k*.95),Math.max(q.m/1000,k*.85)];},puDirt=t=>US.now&&usOn()&&US.t===t?puPack((US.now.w&&US.now.w.d||0)/3*.95,(US.now.w&&US.now.w.d||0)/3*.85):puPack(...puDs(t,puOf(t)));
+const puLv=t=>{const[w,m]=puDs(t,puOf(t));return Math.max(w,m);},puWd=v=>v<.08?"きれい":v<.38?"少し汚れ":v<.72?"汚れ":"ひどい汚れ";
+// 出力：燃料は残り20%から、オイルは残り40%から落ちていく
+const puEff=q=>{const f=Math.max(0,Math.min(1,(1000-q.f)/200)),o=Math.max(0,Math.min(1,(1000-q.o)/400));return[(.5+.5*f)*(.58+.42*o),(.76+.24*f)*(.86+.14*o)];};
+const puInit=c=>{c.pp=0;c.ret=0;if(!c.human){c.pu=null;return;}const r=c.net?puUn(c.dt||0):puOf(c.type);c.pu={f:r.f||0,o:r.o||0,w:r.w,m:r.m,s:0};};
+function puStart(){if(!puOn()||!cars)return;for(const c of cars){if(!c.human||c.net||!c.pu)continue;
+  if(c.pu.f>=960){const pay=gxCr(c.type)>=PUC.f;if(pay)puPay(c.type,PUC.f);puSet(c.type,{f:pay?0:600});c.pu.f=pay?0:600;c.pm={t:5,x:pay?"空だったので、満タンにしました（500）":"応急給油で1コース分入れました",c:"#fff"};}
+  else if(c.pu.f>=800)c.pu.af=1,puSay(c,"ガソリンが残りわずか　出力が落ちます");else if(c.pu.o>=600)c.pu.ao=1,puSay(c,"オイル不足　加速が鈍ります");}}
+function puSay(c,x){c.pm={t:4,x,c:"#ffc531"};if(state==="race")pikon();}
+const puAdd=(c,d)=>{const C=CCof(c)||{},q=c.pu,rl=C.type==="rally",sn=snowing(C);q.w=Math.min(1000,q.w+d*(C.rain?300:sn?240:rl?90:110));q.m=Math.min(1000,q.m+d*(rl&&!sn?340:C.rain?110:sn?60:34));};
+function puPut(c){const q=c.pu,o=puOf(c.type),r={};for(const k of["f","o","w","m"])r[k]=Math.max(o[k],q[k]);puSet(c.type,r);}
+function puTick(c,dt){
+  const q=c.pu;if(!q)return;if(c.pm&&(c.pm.t-=dt)<=0)c.pm=null;if(!puOn()||c.done)return;
+  const p=Math.max(0,Math.min(1,c.prog/(N*LAPS))),d=p-c.pp;if(d>0){c.pp=p;puAdd(c,d);c.dt=puNow(c);
+    if(!c.net){q.f+=d*PUR.f;q.o=Math.min(1000,q.o+d*PUR.o);if(!q.af&&q.f>800){q.af=1;puSay(c,"ガソリンが残りわずか　出力が落ちます");}if(!q.ao&&q.o>600){q.ao=1;puSay(c,"オイル不足　加速が鈍ります");}
+      if(q.f>=1000.5&&p<1){c.ret=1;c.done=time;c.pm=null;rumble(c,1,.6,500);pikon();}}}
+  if(!c.net&&((q.s+=dt)>1||c.done||p>=1)){q.s=0;puPut(c);}}
+const puNow=c=>{const q=c.pu,w=!c.net&&wearOf(c.type),k=w&&w.d?w.d/3:0;return puPack(Math.max(q.w/1000,k*.95),Math.max(q.m/1000,k*.85));};
+function puRoam(dt){for(const c of cars){if(!c.human||!c.pu||c.net)continue;const v=Math.abs(c.v);if(v<1)continue;puAdd(c,v*dt/9000);c.dt=puNow(c);if((c.pu.s+=dt)>4){c.pu.s=0;puPut(c);}}} // 自由走行は汚れだけ
+// ---- 画面のメーター
+function puBar(x,y,w,h,l,v,low,z){
+  const bad=v<=low/2,mid=v<=low,bl=bad&&state==="race"&&clock%.7<.3;hc.fillStyle="#0c131ab8";hc.beginPath();hc.rect(x-5*z,y,w+10*z,h);hc.fill();const c=bad?"#ff5a4c":mid?"#ffc531":"#f4f8fb";
+  rt(l,x,y+8.5*z,10.5*z,"#dbe4ec");rt(Math.ceil(v*100-.01)+"%",x+w,y+8.5*z,11.5*z,bl?"#fff":c,"right",700);hc.fillStyle="#ffffff38";hc.fillRect(x,y+15*z,w,4*z);hc.fillStyle=bl?"#ffffff":c;hc.fillRect(x,y+15*z,w*Math.max(0,Math.min(1,v)),4*z);}
+function puHud(me,x,y,vw,vh,u,wing){
+  if(!me.pu||!puOn())return;const f=1-Math.min(1,me.pu.f/1000),o=1-Math.min(1,me.pu.o/1000);
+  if(wing){const s=tab()&&players===1?tabS(vw,vh):vw<vh?vw/470:Math.min(vh/600,vw/780)*(players>1?1.2:touchUI()?1.28:1),cx=x+vw/2;puBar(cx-166*s,y+53*s,64*s,22*s,"燃料",f,.4,s);puBar(cx+102*s,y+53*s,64*s,22*s,"オイル",o,.4,s);}
+  else{const z=1.15*u;puBar(x+21*u,y+86*u,92*u,22*z,"燃料",f,.4,z);puBar(x+141*u,y+86*u,92*u,22*z,"オイル",o,.4,z);}
+  const k=Math.min(vw/560,vh/420,1.5*Math.max(1,devScale()));
+  if(me.ret){rt("ガス欠",x+vw/2,y+vh*.34,64*k,"#ff5a4c","center",800);rt("リタイア　最下位",x+vw/2,y+vh*.34+50*k,25*k,"#fff","center",700);}
+  else if(me.pm){hc.globalAlpha=Math.min(1,me.pm.t*2);rt(me.pm.x,x+vw/2,y+vh*.27,17*k,me.pm.c,"center",700);hc.globalAlpha=1;}
+}
+// ---- 支払いと作業
+function puPay(t,v){const n=CARS[t].name,c=GD.c[n];if(!c||gxCr(t)<v)return false;GD.c[n]=Object.assign({},c,{t:Date.now(),f:(c.f||0)+v});return true;}
+const puFree=t=>gxCr(t)<PUC.f&&puOf(t).f>600;
+function puDo(t,k){ // k: f 給油 / e 応急 / o オイル / w 洗車
+  if(k==="e"){if(!puFree(t))return false;puSet(t,{f:600});}else{if(!puPay(t,PUC[k]))return false;if(k==="w"){const c=GD.c[CARS[t].name];if(c.w){const w=Object.assign({},c.w);delete w.d;if(wkClean(w))c.w=w;else delete c.w;}puSet(t,{w:0,m:0});}else puSet(t,{[k]:0});}
+  gxSave();return true;}
+const puJobs=t=>{const q=puOf(t),L=[];if(q.f>0)L.push("f");if(q.o>0)L.push("o");if(puLv(t)>=.03)L.push("w");return L;},puFix=t=>{const w=wearOf(t)||{};return WKS.filter(k=>k!=="d"&&w[k]);};
+function fixBox(t){
+  const w=wearOf(t)||{},cr=gxCr(t),q=puOf(t),J=puJobs(t),ks=puFix(t),lv=puLv(t),e=puEff(q),fl=1-q.f/1000,ol=1-q.o/1000,
+    gz=(l,v,x,s,c)=>`<div class="${c}"><small>${l}</small><b>${x}</b><i><u style="width:${Math.max(0,Math.min(100,v*100))}%"></u></i><em>${s}</em></div>`,
+    row=(id,l,s,c,fn)=>{const lack=c-cr,arm=gar.arm===id;return act(`<span>${l}<small>${s}</small></span><b>${arm?lack>0?`あと ${gxYen(lack)}`:"もう一度押して決定":c?gxYen(c):"無料"}</b>`,()=>{if(!arm){gar.arm=id;gar.msg="";setup();return;}if(lack<=0)fn();},"opt"+(lack>0?" lack":""));},
+    done=m=>{gar.fx=t;gar.arm="";gar.msg=m;reset();setup();sfx("click");},ok=(l,s)=>act(`<span>${l}<small>${s}</small></span><b>済み</b>`,()=>{},"opt on"),all=J.reduce((s,k)=>s+PUC[k],0)+ks.reduce((s,k)=>s+wkCost(k,w[k]),0);
+  const who=PU.on&&players>1?`<div class="fins pup">${sel.slice(0,players).map((p,i)=>act(`${i+1}P<small>　${CARS[p.car].name}</small>`,()=>{carP=i;gar.arm="";gar.msg="";reset();setup();},"chip",`aria-pressed="${i===carP}"`)).join("")}</div>`:"";
+  return who+(gar.msg?`<p class="nmsg" role="status">${gar.msg}</p>`:"")+`<div class="pu">${gz("ガソリン",fl,Math.ceil(fl*100-.01)+"%",`あと ${(fl*2.5).toFixed(1)} コース`,fl<=.2?"bad":fl<.4?"mid":"")}${gz("エンジンオイル",ol,Math.ceil(ol*100-.01)+"%",`あと ${(ol*7).toFixed(1)} コース`,ol<=.2?"bad":ol<=.4?"mid":"")}${gz("汚れ",lv,puWd(lv),q.m>q.w*1.2?"泥":lv<.08?"":"水あか","dt")}</div>`
+    +(e[0]<.99?`<p class="warn">いまのエンジン出力は ${Math.round(e[0]*100)}% です。</p>`:"")
+    +`<div class="glist">${J.includes("f")?row("puf","ガソリンを満タンにする","2.5コース走れます",PUC.f,()=>{if(puDo(t,"f"))done("満タンになりました。");}):ok("ガソリン","満タンです")}${puFree(t)?row("pue","応急給油","クレジットが足りないとき、1コース分だけ入れられます",0,()=>{if(puDo(t,"e"))done("1コース分入れました。完走すると賞金がもらえます。");}):""}${J.includes("o")?row("puo","エンジンオイルを交換する","7コースもちます",PUC.o,()=>{if(puDo(t,"o"))done("新しいオイルになりました。");}):ok("エンジンオイル","新しいオイルです")}${J.includes("w")?row("puw","洗車する","水あかと泥を落とします",PUC.w,()=>{if(puDo(t,"w"))done("ぴかぴかになりました。");}):ok("洗車","きれいです")}`
+    +ks.map(k=>row("fix"+k,WKF[k],gxEff(Object.fromEntries(Object.entries(WKE[k]).map(([a,v])=>[a,1/v[w[k]]]))),wkCost(k,w[k]),()=>wkFix(t,[k]))).join("")
+    +(J.length+ks.length>1?row("puall","全部まとめて",[...J.map(k=>({f:"給油",o:"オイル交換",w:"洗車"})[k]),...ks.map(k=>WKN[k])].join("・"),all,()=>{for(const k of J)puDo(t,k);if(ks.length)wkFix(t,ks);done("すべて整いました。");}):"")+`</div>`
+    +(ks.length?wkGrid(w):"")+`<p class="fine">${CARS[t].name}のレースで稼いだクレジットを使います。ガソリンとオイルは、グランプリとVSで減ります。</p>`;}
+// ---- コースの間の整備場
+const puShow=()=>PU.on&&state==="menu"&&page==="garage";
+function puOpen(){PU.on=true;carP=0;gar.tab="fix";gar.msg="";gar.fx=-1;gar.tr=null;gar.arm="";gar.yaw=0;gar.from="top";menuAt("garage");}
+function puBack(){PU.on=false;gar.tr=null;gar.arm="";gar.msg="";ownFix();savePaint();paintSync();if(NET.on)netSel();page="top";state="result";$("menu").style.display="none";held="ok";results();}
+const puBtn=()=>{const t=sel.slice(0,players).map(q=>q.car),l=Math.min(...t.map(puLeft)),o=Math.max(...t.map(i=>puOf(i).o));return[`整備場<small>　${l>=40&&o>600?"オイル不足":`燃料 ${l}%`}</small>`,puOpen];};
+const puRow=()=>{const C=(cars||[]).filter(c=>c.human&&!c.net);return C.length&&gp&&!gp.ta?C.map(c=>{const q=puOf(c.type),f=100-Math.round(q.f/10),o=100-Math.round(q.o/10);return`<div class="pur${C.length>1?" m":""}"><small>${C.length>1?c.i+1+"P　":""}車の状態</small><b><span class="${f<=20?"bad":f<40?"mid":""}">燃料 ${f}%</span><span class="${o<=20?"bad":o<=40?"mid":""}">オイル ${o}%</span></b><small>${f<40?"次のコースの途中で空になります":puWd(puLv(c.type))}</small></div>`;}).join(""):"";};
+// ---- 走り切れないときの確認
+function puAsk(fn,from){if(PU.ok){PU.ok=0;return false;}if(NET.on||mode==="ta"&&from!=="result"||!sel.slice(0,players).some(q=>own(q.car)&&puNeed(q.car)))return false;PU.go=fn;PU.from=from;if(state==="menu")goPage("gas");else menuAt("gas");return true;}
+const puGo=()=>{PU.ok=1;const f=PU.go;f();PU.ok=0;};
+function gasPage(head){
+  const T=[...new Set(sel.slice(0,players).map(q=>q.car))].filter(puNeed),no=T.some(t=>puLeft(t)<5),broke=T.some(t=>gxCr(t)<PUC.f);
+  if(!T.length)return head("準備ができました")+`<div class="ask"><p>1コースを走り切れます。</p>${act("出発する",puGo,"go","data-first")}</div>`;
+  return head("燃料が足りません")+`<div class="ask">${T.map(t=>`<p><b>${CARS[t].name}</b>　残り <strong>${puLeft(t)}%</strong><br>1コースで 40% 使います。${no?"":"途中で空になると、リタイアして最下位になります。"}</p>`).join("")}${act(`${broke?"応急給油して":"満タンにして"}出発する<small>${broke?"無料で1コース分入れます":`${gxYen(PUC.f*T.length)} クレジット`}</small>`,()=>{for(const t of T)puDo(t,puFree(t)?"e":"f");puGo();},"go","data-first")}${act("整備場へ<small>オイル交換、洗車、改造もできます</small>",()=>{if(PU.from==="result")puOpen();else{gar.tab="fix";goGarage("gas");}},"opt")}${no?"":act("このまま走る",puGo,"opt")}</div>`;}
+function puRoom(){const t=mySel().car;if(!puNeed(t))return"";const f=puFree(t);return act(`<span>${f?"応急給油する":"ガソリンを満タンにする"}<small>　残り ${puLeft(t)}%　${f?"無料":"500 クレジット"}</small></span>`,()=>{puDo(t,f?"e":"f");NET.msg="給油しました。";netSel();setup();},"opt");}
+
 // ---------- メニュー効果音 ----------
 const sfxPool={};
 function sfx(name){
@@ -6550,14 +6640,14 @@ function ensureStep(){ // 重いコースは少しずつ作る。戻り値は進
   if(!job||job.k!==k){low=players>=3;if(OW){OW.free();OW.kill();OW=null;owWas=1;}if(HR){HR.free();HR=null;}OR=null;freeWorld();const C=COURSES[course];job={k,g:C.ow?owBuild():C.hr?buildHiro():C.fin?buildFinal():(function*(){build.o=null;build();yield 1;})()};builtKey="";}
   const r=job.g.next(),p=r.done?1:r.value;if(p>=1){builtKey=k;job=null;return 1;}return p;}
 function ensure(){while(ensureStep()<1);}
-function go(){nextTrack();ensure();reset();warmRace();sound();bind_=null;state="intro";intro=INTRO_LEN;playing==="intro"&&(playing="");count=3;$("menu").style.display="none";document.activeElement&&document.activeElement.blur&&document.activeElement.blur();if(gp&&gp.ta)taBegin();if(NET.S)netGo();else if(goQuick){goQuick=false;state="count";}}
+function go(){nextTrack();ensure();reset();puStart();warmRace();sound();bind_=null;state="intro";intro=INTRO_LEN;playing==="intro"&&(playing="");count=3;$("menu").style.display="none";document.activeElement&&document.activeElement.blur&&document.activeElement.blur();if(gp&&gp.ta)taBegin();if(NET.S)netGo();else if(goQuick){goQuick=false;state="count";}}
 const POINTS24=[30,27,24,22,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1];
 const POINTS=[15,12,10,8,7,6,5,4,3,2,1,0];
 const INTRO_LEN=8.8;let intro=0,gp=null,prevState="race";
-function toMenu(){taOff();vsKeep=null;if(NET.on){if(NET.host)netRoom();else netLeave("");return;}gp=null;mbBack(()=>menuAt("top"));}
+function toMenu(){if(state!=="menu")gxSave();taOff();vsKeep=null;if(NET.on){if(NET.host)netRoom();else netLeave("");return;}gp=null;mbBack(()=>menuAt("top"));}
 const quitL=()=>NET.on?NET.host?"全員でロビーに戻る":"部屋を抜ける":"やめる";
-function startGP(){if(!CUPS[cup][1].length)return;if(loading&&!loading.boot)return;gp={cup,idx:0,pts:Array(24).fill(0)};course=CUPS[cup][1][0];rollWeather();launch();}
-function nextRace(){if(loading)return;closeOverlay();const l=CUPS[gp.cup][1];if(gp.idx+1>=l.length){toMenu();return;}gp.idx++;course=l[gp.idx];rollWeather();launch();}
+function startGP(){if(!CUPS[cup][1].length)return;if(loading&&!loading.boot)return;if(puAsk(startGP,"cup"))return;gp={cup,idx:0,pts:Array(24).fill(0)};course=CUPS[cup][1][0];rollWeather();launch();}
+function nextRace(){if(loading)return;if(gp.idx+1<CUPS[gp.cup][1].length&&puAsk(nextRace,"result"))return;closeOverlay();const l=CUPS[gp.cup][1];if(gp.idx+1>=l.length){toMenu();return;}gp.idx++;course=l[gp.idx];rollWeather();launch();}
 function closeOverlay(){$("overlay").style.display="none";}
 function overlay(title,body,buttons,full,keep){
   $("overlay").innerHTML=`<div class="${full?"screen":"panel"}"><header><small>${full||""}</small><h2><span class="paint">${title}</span></h2></header>${body}<div class="btns">${buttons.map((b,i)=>`<button class="course" data-o="${i}" ${b[2]||""}>${b[0]}</button>`).join("")}</div></div>`;
@@ -6589,9 +6679,9 @@ function results(){
   const rows=cars.map(c=>({c,total:gp.pts[pk(c)]||0,rank:c.fr||rankOf(c)})).sort((a,b)=>last?b.total-a.total||a.rank-b.rank:a.rank-b.rank);
   const max=Math.max(1,...rows.map(r=>r.total)),name=c=>c.nid!==undefined?c.human?esc(c.name):"CPU "+(c.nid-99):c.human?c.i+1+"P":"CPU "+(c.i+1-players);
   const podium=last?`<div class="podium">${[1,0,2].filter(i=>rows[i]).map(i=>`<div class="p${i+1}"><b>${name(rows[i].c)}</b><small>${CARS[rows[i].c.type].name}</small><i style="background:${rgb(colors[rows[i].c.col])}">${i+1}</i></div>`).join("")}</div>`:"";
-  const body=gxPay()+podium+`<div class="board${rows.length>8?" two":""}" style="grid-template-rows:repeat(${rows.length>8?Math.ceil(rows.length/2):rows.length},auto)">${rows.map(({c,total},i)=>`<div class="rk${c.human&&!c.net?" me":""}" style="animation-delay:${i*.04}s"><em>${i+1}</em><u style="background:${rgb(colors[c.col])}"></u><span>${name(c)}<small>${CARS[c.type].name}</small></span><i><b style="width:${total/max*100}%"></b></i><strong>${total}<small>pt</small></strong></div>`).join("")}</div>`;
+  const body=gxPay()+podium+`<div class="board${rows.length>8?" two":""}" style="grid-template-rows:repeat(${rows.length>8?Math.ceil(rows.length/2):rows.length},auto)">${rows.map(({c,total},i)=>`<div class="rk${c.human&&!c.net?" me":""}" style="animation-delay:${i*.04}s"><em>${i+1}</em><u style="background:${rgb(colors[c.col])}"></u><span>${name(c)}${c.ret?'<em class="rt_">リタイア</em>':""}<small>${CARS[c.type].name}</small></span><i><b style="width:${total/max*100}%"></b></i><strong>${total}<small>pt</small></strong></div>`).join("")}</div>`;
   const next=gp.vs?["次のコースを選ぶ",vsNext]:["次のレースへ",nextRace],guest=NET.on&&!NET.host;
-  overlay(last?`${CUPS[gp.cup][0]}カップ 最終結果`:gp.vs?"VS 結果":`第${gp.idx+1}戦 結果`,body,guest?[...rlBtn(),["車を変更",changeCar],[quitL(),toMenu]]:last?[...rlBtn(),NET.on?["ロビーに戻る",toMenu]:["タイトルに戻る",()=>{toMenu();goPage("title");}]]:[...rlBtn(),next,["車を変更",changeCar],[NET.on?quitL():"ゲームをやめる",toMenu]],guest?"ホストが次へ進めるのを待っています":last?" ":gp.vs?`${COURSES[course].name}　第${gp.n}戦`:`${CUPS[gp.cup][0]}カップ　全${CUPS[gp.cup][1].length}戦`);
+  overlay(last?`${CUPS[gp.cup][0]}カップ 最終結果`:gp.vs?"VS 結果":`第${gp.idx+1}戦 結果`,body,guest?[...rlBtn(),puBtn(),["車を変更",changeCar],[quitL(),toMenu]]:last?[...rlBtn(),NET.on?["ロビーに戻る",toMenu]:["タイトルに戻る",()=>{toMenu();goPage("title");}]]:[...rlBtn(),next,puBtn(),["車を変更",changeCar],[NET.on?quitL():"ゲームをやめる",toMenu]],guest?"ホストが次へ進めるのを待っています":last?" ":gp.vs?`${COURSES[course].name}　第${gp.n}戦`:`${CUPS[gp.cup][0]}カップ　全${CUPS[gp.cup][1].length}戦`);
 }
 function changeCar(){
   overlay("車を変更",`<div class="board">${sel.slice(0,players).map((q,i)=>`<div class="rk me"><em>${i+1}P</em><select data-oc="${i}">${CARORD.filter(own).map(j=>[CARS[j],j]).map(([c,j])=>`<option value="${j}"${q.car===j?" selected":""}>${mkOf(j)}　${c.name}（最高${Math.round(c.top*KMH)}km/h）</option>`).join("")}</select></div>`).join("")}</div>`,NET.on?[["この車にする",()=>{savePaint();netSel();results();}]]:[[gp.vs?"この車で決定":"この車で次へ",gp.vs?vsNext:nextRace],["戻る",results]]," ");
@@ -6666,9 +6756,9 @@ function update(dt){
     if(intro<=0||(intro<INTRO_LEN-1&&(input(0).gas>.5||down.has("Enter"))))state="count";return;}
   if(state==="count"){if(NET.S){feedback(dt);return;}count-=dt;feedback(dt);if(count<=0)state="race";return;}
   if(state!=="race"&&!(NET.S&&state==="pause"&&prevState==="race"))return;
-  if(!NET.S)time+=dt;if(OW){OW.update(dt);feedback(dt);return;}
+  if(!NET.S)time+=dt;if(OW){OW.update(dt);puRoam(dt);feedback(dt);return;}
   for(const c of cars){
-    if(c.net){netCar(c,dt);if(!c.human)trick(c,dt);continue;}
+    if(c.net){netCar(c,dt);if(!c.human)trick(c,dt);else puTick(c,dt);continue;}
     if(c.human){
       drive(c,c.done?{gas:0,brake:c.v>5?.3:0,steer:0,hand:false}:input(c.i),dt);
       const lap=Math.floor(c.prog/N)+1;
@@ -6688,7 +6778,7 @@ function update(dt){
       cpuMove(c,dt);
     }
     trick(c,dt);
-    if(!c.done&&c.prog>=N*LAPS)c.done=time;
+    if(c.human)puTick(c,dt);if(!c.done&&c.prog>=N*LAPS)c.done=time;
   }
   if(gp&&gp.ta){taRec();taGhost(dt);}
   dopaUpdate(dt);
@@ -6701,14 +6791,14 @@ function update(dt){
   }}
   const hs=cars.slice(0,players);
   if(NET.S)return;
-  if(hs.every(c=>c.done)){
+  if(hs.every(c=>c.done&&(!c.ret||time>c.done+3.2))){
     if(gp.ta){taFinish();return;}
-    if(players===1&&(!best||time<best)){best=time;try{localStorage.setItem(bestKey(),best);}catch(e){}}
+    if(players===1&&!hs[0].ret&&(!best||time<best)){best=time;try{localStorage.setItem(bestKey(),best);}catch(e){}}
     cars.forEach(c=>gp.pts[c.i]+=(cars.length>12?POINTS24:POINTS)[rankOf(c)-1]||0);
     gxAward(hs.map(c=>[c.type,rankOf(c),c]),cars.length);state="result";results();
   }
 }
-const rankOf=me=>1+cars.filter(c=>c!==me&&(c.done?(!me.done||c.done<me.done):(!me.done&&c.prog>me.prog))).length;
+const rankOf=me=>1+cars.filter(c=>c!==me&&(me.ret||c.ret?!!me.ret&&(!c.ret||c.prog>me.prog||c.prog===me.prog&&c.i<me.i):c.done?(!me.done||c.done<me.done):(!me.done&&c.prog>me.prog))).length;
 function skid(){
   if(!skidGain)return;
   const dirt=CCof(cars[0]).type==="rally",hs=cars.slice(0,players),k=state==="race"?Math.max(...hs.map(c=>c.skid)):0;
@@ -7032,7 +7122,7 @@ function showroom(w,h,dt){LD.e=null;LD.bias=0;
   if(!A)gl.uniform3f(loc.hp,0,13,lz);if(!A)gl.uniform3f(loc.hd,0,-.96,0);
   const cars_=[];for(let i=0;i<4;i++){const on=i<n?1:0;slots[i]+=(on-slots[i])*(1-Math.exp(-dt*(on?4.2:6)));if(slots[i]>.02){const c=CARP()?carP:i,q=sel[c],w=page==="room"&&NET.list[i];cars_.push([w?w.car:grPv()>=0?grPv():q.car,w?w.col:q.color+64*q.fin,GR_?0:n>1||slots[1]>.02?(i-(Math.max(1,slots.reduce((a,b)=>a+b,0))-1)/2)*2.75:0,GR_?0:(i%2)*-1.5-(1-slots[i])*46,w?w.kit:page==="used"?null:gxKit(q.car,GR_?gar.tr:null),w?w.dt:dirtOf(q.car)]);}}cars_.push(...usRow());
   const tube=()=>{if(GR_){draw(gxR.wall,0,0,0,0);return;}for(let i=-9;i<=13;i++)draw(tnWall,0,0,i*Z-off,0);for(let i=-3;i<=4;i++)draw(tnSign,0,0,i*Z*3-tnDist%(Z*3),0);};
-  let sh2=0;const body=()=>{if(gxCab())return;for(const[t,c,x,z,kt,dd]of cars_){const y=Math.sin(clock*13+x)*.008*sh;draw(dm(meshOf(t,c,kt),dd&&GR_?dd+2:dd),x,y+(GR_?gar.shake||0:0),z,0,.9,GR_?gar.rl:0,0);{const r=rollWheels.show=(rollWheels.show||0)+rollRate(tnV,.62)*dt*(sh2++?0:1);drawWheels(t,x,0,z,0,.2,0,r,r,CARP()?Math.sin(clock*.5)*.16:0,kt);}drawLamps(t,x,y-gxDrop(kt),z,0,0,0,true,page==="power"&&tnV-CLASSES[+(menuFocus.k??klass)].speed*24>2);}};
+  let sh2=0;const body=()=>{if(gxCab())return;for(const[t,c,x,z,kt,dd]of cars_){const y=Math.sin(clock*13+x)*.008*sh;draw(dm(meshOf(t,c,kt),dd&&GR_?dd+64:dd),x,y+(GR_?gar.shake||0:0),z,0,.9,GR_?gar.rl:0,0);{const r=rollWheels.show=(rollWheels.show||0)+rollRate(tnV,.62)*dt*(sh2++?0:1);drawWheels(t,x,0,z,0,.2,0,r,r,CARP()?Math.sin(clock*.5)*.16:0,kt);}drawLamps(t,x,y-gxDrop(kt),z,0,0,0,true,page==="power"&&tnV-CLASSES[+(menuFocus.k??klass)].speed*24>2);}};
   if(A){advRoom({eye,tgt:shot.slice(3,6),fov:shot[8]*(1+sh*.12),asp,off:[shot[6],shot[7]],o:off,tube,road(){if(GR_)draw(gxR.road,0,0,0,0);else for(let i=-9;i<=13;i++)draw(tnRoad,0,0,i*Z-off,0);},body,cars_,rw:fw,rh:fh,view:[0,0,w,h],dt,sh,gr:GR_,asp_:asp,glow:(m,k)=>{if(gxCab())return;const L=cars_.map(([type,,x,z,kit])=>({type,x,z,a:0,ly:0,lp:0,brk:false,kit}));lampGlow(m,k,eye,L,true);GR.gm=.9;gxNeon(m,k,L);}});return;}
   gl.uniformMatrix4fv(loc.m,false,mm);gl.uniform3f(loc.eye,eye[0],-eye[1],eye[2]);gl.uniform1f(loc.rf,1);tube();body(); // 濡れた路面への映り込み
   gl.uniformMatrix4fv(loc.m,false,mat);gl.uniform3f(loc.eye,...eye);gl.uniform1f(loc.rf,0);
@@ -7046,7 +7136,7 @@ function showroom(w,h,dt){LD.e=null;LD.bias=0;
 }
 // ---------- ロード画面（見せかけ。約1秒） ----------
 function load(fn){
-  if(loading&&!loading.boot)return;const C=COURSES[course],pts_=outlinePts(course);
+  if(loading&&!loading.boot)return;PU.on=false;const C=COURSES[course],pts_=outlinePts(course);
   $("load").innerHTML=`<svg viewBox="-1.1 -1.1 2.2 2.2"><polygon class="map base" points="${pts_}"/><polygon class="map run" pathLength="1" points="${pts_}"/><polygon class="map head" pathLength="1" points="${pts_}"/></svg><small>${gp?gpLine():"オープンワールド"}</small><div><h2 class="paint">${C.changed?C.name.replace(/（.*）$/,""):C.name}</h2></div><div class="pc">0</div>`;
   $("load").className="";loading={t:0,len:.9,fn};
 }
@@ -7235,14 +7325,14 @@ function render(dt){
     const bg_=Math.max(0,btnGap(x,y,vw,vh)-8*u);rows.forEach(([a,b],i)=>{text(a,x+vw-150*u-bg_,y+(22+i*28)*u,14*u,"#ffb21c","right");text(b,x+vw-16*u-bg_,y+(22+i*28)*u,23*u,"#fff","right");});
     pacenote(me,x,y,vw,vh,u);}
     if(gp&&gp.ta)taHud(x,y,vw,vh,u);if(NET.S){netTags(camera(eye,tgt,cfov,asp),me,x,y,vw,vh);netHud(me,x,y,vw,vh);}
-    if(!OW)dopaHud(me,x,y+(rh_?66*u:0),vw,vh,u);
+    if(!OW){dopaHud(me,x,y+(rh_?66*u:0),vw,vh,u);puHud(me,x,y,vw,vh,u,rh_);}
     if(rh_){}else if(fpOn)rpmStep(me); // 一人称は車内のメーターだけ
     else if(touchUI()&&players===1){ // スマホは下の中央（操作ボタンの間）。狭い縦画面はボタンの上
       const k=w/cv.clientWidth,cw=cv.clientWidth,ch=cv.clientHeight,mid=cw-344,wide=mid>=190,d=wide?Math.min(mid/2.04,ch*.29,155):Math.min(cw*.42,150);
       if(tab()){const U=tcU(),t_=cw<=ch,M=Math.max(cw*.046,0),a=M+(t_?52:62)*U,b=cw-M-(t_?27:49)*U,g=Math.min((b-a-16)/2.06,ch*.24,190);gauges((a+b)/2*k,(ch-g/2-ch*.03)*k,g*k,me);}else gauges(cw/2*k,(wide?ch-d/2-6:ch-96-d/2)*k,d*k,me);
     }else{const d=(players>2?142:165)*u;gauges(x+vw-d*1.03,y+vh-d*.53,d,me);}
-    if(players!==3&&!rh_)map(x+10*u,touchUI()&&players===1?y+84*u:y+vh-(players>1?150:185)*u,(players>1?140:175)*u,n);
-    const msg=state==="count"?NET.S&&(!NET.goAt||count>3)?"":Math.ceil(count):me.done?"FINISH":state==="race"&&time<1&&!OW?"GO!":"";
+    if(players!==3&&!rh_)map(x+10*u,touchUI()&&players===1?y+(puOn()?118:84)*u:y+vh-(players>1?150:185)*u,(players>1?140:175)*u,n);
+    const msg=state==="count"?NET.S&&(!NET.goAt||count>3)?"":Math.ceil(count):me.ret?"":me.done?"FINISH":state==="race"&&time<1&&!OW?"GO!":"";
     if(msg)text(msg,x+vw/2,y+vh*.3,80*u,"#ffb21c","center");
   });
   if(mb){[cars,players,dopa]=mbK;skid();music();engine();return;}
@@ -7381,10 +7471,15 @@ void paintF(vec3 lq,vec3 V,vec3 sn_,float d,float fine,inout vec3 b,inout float 
     b=mix(b,q,k<8.5?.12+.88*e:.07+.93*pow(1.-c,2.1));met=.30;ro=.25;f0=mix(vec3(.08),q*.65,.30+.6*e);m=normalize(m+(vec3(r1,r2,r3)-.5)*.07*fl);f0=max(f0,min(f0*(1.+fl*step(.90,r2)*1.2),vec3(.5)));b+=fl*step(k>10.5&&k<11.5?.975:.992,r3)*mix(vec3(1.),q,.35)*.9;}
   else{cc=.18;met=.7;ro=.42;b=b*.9+.03;f0=vec3(.05);}
 }`;
-const DRTG=`vec4 dirtF(vec3 p,vec3 n,float k){ // 汚れ：下ほど泥、上はほこり、側面に雨だれ
-  if(k>1.5)k-=2.;float a=ns(p.zy*vec2(2.1,3.3)+p.x*1.7)*.55+ns(p.zy*vec2(7.,9.)+p.x*5.+3.)*.30+ns(vec2(p.z+p.x,p.y*.7)*31.)*.15,lo=smoothstep(.98,.18,p.y),mud=smoothstep(1.02-.30*k,1.20-.30*k,a+lo*.62),up=max(n.y,0.);
-  float film=k*(.26+.36*a)*(.62+.38*up),st=k*.26*smoothstep(.55,.8,ns(vec2((p.z+p.x)*19.,p.y*1.6)))*(1.-up);
-  return vec4(mix(vec3(.47,.42,.35),vec3(.27,.21,.15)*(.8+.5*a),mud),clamp(max(film+st,mud*.93),0.,.95));}
+const DRTG=`vec4 dirtF(vec3 p,vec3 n,float k){ // k=水あか(整数部/31)+泥(小数部)。64以上はガレージ
+  if(k>63.5)k-=64.;float W=floor(k)/31.,M=min(1.,fract(k)/.98),up=clamp(n.y*1.25-.1,0.,1.),sd=1.-up;
+  float bl=ns(vec2(p.z*1.9+p.x*1.3,p.y*2.3+p.x*.8))*.62+ns(vec2(p.z*6.1-p.x*3.4,p.y*5.3+p.x*5.7))*.38,hf=ns(vec2(p.z*27.+p.x*9.,p.y*25.+p.x*19.));
+  float g1=ns(vec2(p.z*47.+p.x*23.,p.x*43.-p.z*19.+p.y*37.)),g2=ns(vec2(p.z*83.-p.x*31.,p.y*71.+p.x*79.)),gr=g1*.55+g2*.45;
+  float run=ns(vec2((p.z+p.x*1.2)*31.,p.y*1.5+3.))*.55+ns(vec2((p.z-p.x)*67.,p.y*2.9))*.45,low=smoothstep(1.3,.15,p.y);
+  float ed=(1.-smoothstep(.0,.035,abs(bl-.5)))*gr,film=W*clamp(.13+.30*low*(.5+bl)+.34*sd*smoothstep(.40,.85,run)*(.35+.65*low)+.30*smoothstep(.38,.80,gr*.72+bl*.28)*(.45+.55*up)+.16*ed,0.,.74);
+  float a=(p.z+1.78)*1.9,c=(p.z-.62)*2.1,q=exp(-a*a)+.8*exp(-c*c),h=.26+.20*M+.36*q*M+(bl-.5)*.40+(hf-.5)*.20+(g1-.5)*.12,y=p.y-.06;
+  float dt=ns(vec2(p.z*33.+p.x*9.,p.y*33.+p.x*21.)),mud=M*clamp(.74*smoothstep(h+.07,h-.24,y)*(.55+.6*gr)+.80*smoothstep(.74,.84,dt)*smoothstep(h+.48,h,y),0.,1.);
+  float al=1.-(1.-film)*(1.-mud);return vec4(mix(vec3(.37,.335,.28)*(.82+.36*gr),vec3(.30,.225,.15)*(.68+.6*gr),mud/max(al,.001)),clamp(al,0.,.92));}
 `;
 const GFS=(mats)=>G3+SKYG+LITG+PFG+`uniform float drt;`+DRTG+`in vec3 sn,v,w,lp;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;
 uniform vec3 eye;uniform float g,hq,sm,wt,tm,sf,ff,sub,dap,thm,oid,cubeP,mbias,fogK,mir,envL,emG,wetAll;uniform sampler2D atl,at2;uniform samplerCube envC;uniform sampler2DArray dtx;
@@ -7473,7 +7568,7 @@ void main(){
     }else if(g<.2){if(v.r<.1){ro=.88;}else{met=1.;ro=.3;b=max(b,vec3(.55));}}
     else{ro=.4;if(abs(v.r-.93)<.005&&abs(v.g-.68)<.005&&abs(v.b-.24)<.005){met=.85;ro=.26;b=vec3(1.,.74,.27);}}
   }
-  if(drt>0.&&g>.1){vec4 q_=dirtF(lp,n,drt);b=mix(b,pow(q_.rgb,vec3(.66)),q_.a);ro=mix(ro,.92,q_.a);met*=1.-q_.a;cc*=1.-q_.a;f0=mix(f0,vec3(.03),q_.a);emi*=1.-.5*q_.a;if(drt>1.5)emi+=lin(b)*.34*q_.a*(.6+.4*max(n.y,0.));}
+  if(drt>0.&&g>.1){vec4 q_=dirtF(lp,n,drt);b=mix(b,pow(q_.rgb,vec3(.66)),q_.a);ro=mix(ro,.92,q_.a);met*=1.-q_.a;cc*=1.-q_.a;f0=mix(f0,vec3(.03),q_.a);emi*=1.-.5*q_.a;if(drt>63.5)emi+=lin(b)*.34*q_.a*(.6+.4*max(n.y,0.));}
   alb=lin(b)*(1.-met);if(met>.5)f0=lin(b);
   vec3 cn=m; if(cc>.5){cn=normalize(sn+n*.001);if(dot(cn,n)<0.)cn=-cn;}
   float pud=0.;
